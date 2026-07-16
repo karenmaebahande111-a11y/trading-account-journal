@@ -1,0 +1,5359 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trading Account Journal</title>
+  <meta name="theme-color" content="#0b0d0e">
+  <meta name="application-name" content="Trading Account Journal">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Trade Journal">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="trading-account-journal.webmanifest">
+  <link rel="apple-touch-icon" href="trading-account-journal-icon-192.png">
+  <link rel="icon" href="trading-account-journal-icon-192.png" type="image/png" sizes="192x192">
+  <script>
+    (() => {
+      const isiPhone = /iPhone|iPod/i.test(navigator.userAgent);
+      const compactQuery = window.matchMedia("(max-width: 900px)");
+      const syncShell = () => {
+        document.documentElement.classList.toggle("phone-shell", isiPhone || compactQuery.matches);
+      };
+      syncShell();
+      if (compactQuery.addEventListener) {
+        compactQuery.addEventListener("change", syncShell);
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0d0e;
+      --sidebar: #141718;
+      --panel: #171a1b;
+      --panel-soft: #202425;
+      --panel-strong: #232728;
+      --text: #edf2f4;
+      --muted: #9aa5ab;
+      --line: #2a3032;
+      --accent: #6d5bd0;
+      --accent-dark: #5847b8;
+      --profit: #58c58f;
+      --loss: #ef746c;
+      --warning: #e0a84f;
+      --shadow: 0 18px 34px rgba(0, 0, 0, 0.32);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body.day-theme {
+      color-scheme: light;
+      --bg: #f3f6f8;
+      --sidebar: #ffffff;
+      --panel: #ffffff;
+      --panel-soft: #edf2f5;
+      --panel-strong: #e5ebef;
+      --text: #17212b;
+      --muted: #63717c;
+      --line: #d7e0e6;
+      --accent: #4f46b8;
+      --accent-dark: #413aa0;
+      --profit: #0f7b43;
+      --loss: #bd2b22;
+      --warning: #b97915;
+      --shadow: 0 14px 30px rgba(20, 31, 40, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body.day-theme .app,
+    body.day-theme main {
+      background: var(--bg);
+    }
+
+    body.day-theme aside {
+      border-right-color: var(--line);
+      color: var(--text);
+    }
+
+    body.day-theme .brand p,
+    body.day-theme .account-tab span,
+    body.day-theme .sidebar-label {
+      color: var(--muted);
+    }
+
+    body.day-theme .account-tab span.positive,
+    body.day-theme .utility-account span.positive,
+    body.day-theme .table-header span.positive,
+    body.day-theme #calendarMonthlyStats.positive {
+      color: var(--profit);
+    }
+
+    body.day-theme .account-tab span.negative,
+    body.day-theme .utility-account span.negative,
+    body.day-theme .table-header span.negative,
+    body.day-theme #calendarMonthlyStats.negative {
+      color: var(--loss);
+    }
+
+    body.day-theme .account-form input,
+    body.day-theme .field input,
+    body.day-theme .field select,
+    body.day-theme .field textarea,
+    body.day-theme .ghost-btn {
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    body.day-theme .account-form input {
+      border-color: var(--line);
+    }
+
+    body.day-theme .account-form input::placeholder {
+      color: #8a98a3;
+    }
+
+    body.day-theme .account-tab {
+      background: #f0f4f7;
+      color: var(--text);
+      border-color: #e1e8ed;
+    }
+
+    body.day-theme .account-tab.active {
+      background: #ece9ff;
+      color: #241e5c;
+      border-color: #7b6ee6;
+    }
+
+    body.day-theme .account-tab.active span {
+      color: #6553d9;
+    }
+
+    body.day-theme .topbar {
+      border-bottom-color: var(--line);
+    }
+
+    body.day-theme .topbar h2,
+    body.day-theme .section-title,
+    body.day-theme .table-header h3,
+    body.day-theme .stat strong {
+      color: var(--text);
+    }
+
+    body.day-theme td {
+      color: #24313b;
+    }
+
+    body.day-theme th {
+      background: #edf2f5;
+      color: #53616c;
+    }
+
+    body.day-theme tbody tr:hover {
+      background: rgba(15, 118, 110, 0.045);
+    }
+
+    body.day-theme .pill {
+      background: #e7edf1;
+      color: #2b3a45;
+    }
+
+    body.day-theme .pill.profit {
+      background: #dcf6e7;
+      color: var(--profit);
+    }
+
+    body.day-theme .pill.loss {
+      background: #ffe4e1;
+      color: var(--loss);
+    }
+
+    body.day-theme .icon-btn {
+      background: #e7edf1;
+      color: #22313b;
+    }
+
+    body.day-theme .icon-btn.delete {
+      background: #ffe5e1;
+      color: var(--loss);
+    }
+
+    body.day-theme .view-switch {
+      background: #e9eef2;
+    }
+
+    body.day-theme .performance-dashboard {
+      background: #ffffff;
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    body.day-theme .perf-card,
+    body.day-theme .perf-panel,
+    body.day-theme .week-card {
+      background: #f8fafb;
+      border-color: var(--line);
+    }
+
+    body.day-theme .perf-panel h3 {
+      color: var(--text);
+    }
+
+    body.day-theme .score-footer strong {
+      color: var(--text);
+    }
+
+    ::selection {
+      background: rgba(109, 91, 208, 0.35);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .phone-menu-btn,
+    .phone-panel-close,
+    .phone-panel-scrim {
+      display: none;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 286px minmax(0, 1fr);
+      background: var(--bg);
+    }
+
+    aside {
+      background: var(--sidebar);
+      color: #f8fbfc;
+      padding: 22px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      border-right: 1px solid #252b2d;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: #8f9aa0;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .account-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .account-form input {
+      width: 100%;
+      border: 1px solid #30373a;
+      background: #111415;
+      color: #fff;
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+
+    .account-form input::placeholder {
+      color: #9fb1be;
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-weight: 700;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05), 0 10px 18px rgba(109, 91, 208, 0.22);
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    .ghost-btn {
+      background: #141718;
+      color: #dbe3e7;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 700;
+    }
+
+    .ghost-btn:hover {
+      border-color: #4a5357;
+      background: #1d2224;
+    }
+
+    .account-list {
+      display: grid;
+      gap: 8px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .sidebar-label {
+      margin: 2px 2px -8px;
+      color: #7f8a90;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .account-tab {
+      width: 100%;
+      text-align: left;
+      border-radius: 8px;
+      padding: 12px;
+      background: #1b1f20;
+      color: #dce8ee;
+      display: grid;
+      gap: 3px;
+      border: 1px solid transparent;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .account-row {
+      display: grid;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .account-utility {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .account-utility details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      overflow: hidden;
+    }
+
+    .account-utility details.is-animating {
+      pointer-events: none;
+    }
+
+    .account-utility summary {
+      cursor: pointer;
+      padding: 10px 12px;
+      color: #c9d1d5;
+      font-size: 13px;
+      font-weight: 900;
+      list-style: none;
+    }
+
+    .account-utility summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .details-content {
+      overflow: hidden;
+      height: 0;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: height 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease, transform 220ms ease;
+      will-change: height, opacity, transform;
+    }
+
+    details[open] .details-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .utility-list {
+      display: grid;
+      gap: 6px;
+      padding: 0 8px 8px;
+    }
+
+    .utility-account {
+      display: grid;
+      gap: 6px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #111415;
+      border: 1px solid var(--line);
+    }
+
+    .utility-account strong {
+      font-size: 13px;
+    }
+
+    .utility-account span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .utility-account span.positive {
+      color: var(--profit);
+    }
+
+    .utility-account span.negative {
+      color: var(--loss);
+    }
+
+    .utility-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sidebar-tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+      padding: 0 8px 8px;
+    }
+
+    .sidebar-tools .ghost-btn {
+      justify-content: center;
+      min-height: 40px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .sidebar-tools #resetBtn {
+      grid-column: 1 / -1;
+    }
+
+    .onedrive-sync {
+      display: grid;
+      gap: 9px;
+      margin-top: 10px;
+      padding: 0 8px 8px;
+    }
+
+    .onedrive-sync label {
+      display: grid;
+      gap: 5px;
+    }
+
+    .onedrive-sync span {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .onedrive-sync input {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #30373a;
+      border-radius: 10px;
+      background: #111415;
+      color: var(--text);
+      padding: 9px 10px;
+    }
+
+    .onedrive-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .onedrive-actions .ghost-btn,
+    .onedrive-actions .primary-btn {
+      justify-content: center;
+      min-height: 38px;
+      padding: 9px 10px;
+    }
+
+    .onedrive-sync p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .onedrive-sync p.positive {
+      color: var(--profit);
+    }
+
+    .onedrive-sync p.negative {
+      color: var(--loss);
+    }
+
+    body.day-theme .onedrive-sync input {
+      background: #f8fafb;
+      color: var(--text);
+      border-color: var(--line);
+    }
+
+    .mini-btn {
+      border-radius: 7px;
+      padding: 7px 9px;
+      background: #262c2f;
+      color: #dce4e8;
+      font-size: 12px;
+      font-weight: 900;
+      border: 1px solid var(--line);
+    }
+
+    .mini-btn.danger {
+      background: rgba(239, 116, 108, 0.12);
+      color: var(--loss);
+      border-color: rgba(239, 116, 108, 0.2);
+    }
+
+    #payoutWrap tbody tr {
+      cursor: context-menu;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .account-context-menu,
+    .payout-context-menu {
+      position: fixed;
+      z-index: 1000;
+      min-width: 190px;
+      padding: 6px;
+      border-radius: 8px;
+      background: #171a1b;
+      border: 1px solid #3a4245;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.38);
+    }
+
+    .account-context-menu button,
+    .payout-context-menu button {
+      width: 100%;
+      display: block;
+      text-align: left;
+      border-radius: 7px;
+      padding: 10px 11px;
+      background: transparent;
+      color: #edf2f4;
+      font-weight: 800;
+    }
+
+    .account-context-menu button:hover,
+    .payout-context-menu button:hover {
+      background: #24292b;
+    }
+
+    .account-context-menu button.danger,
+    .payout-context-menu button.danger {
+      color: var(--loss);
+    }
+
+    .media-context-menu {
+      position: fixed;
+      z-index: 1000;
+      min-width: 170px;
+      padding: 6px;
+      border-radius: 8px;
+      background: #171a1b;
+      border: 1px solid #3a4245;
+      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.38);
+    }
+
+    .media-context-menu button {
+      width: 100%;
+      display: block;
+      text-align: left;
+      border-radius: 7px;
+      padding: 10px 11px;
+      background: transparent;
+      color: var(--loss);
+      font-weight: 800;
+    }
+
+    .media-context-menu button:hover {
+      background: #24292b;
+    }
+
+    .account-tab.active {
+      background: #2a244d;
+      color: #fff;
+      border-color: #6553d9;
+    }
+
+    .account-tab span {
+      color: #8fa4b2;
+      font-size: 13px;
+    }
+
+    .account-tab.active span {
+      color: #b8b0ff;
+    }
+
+    .account-tab span.positive,
+    .account-tab.active span.positive {
+      color: var(--profit);
+    }
+
+    .account-tab span.negative,
+    .account-tab.active span.negative {
+      color: var(--loss);
+    }
+
+    main {
+      padding: 22px 24px 30px;
+      display: grid;
+      gap: 22px;
+      align-content: start;
+      background: #0b0d0e;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      padding-bottom: 18px;
+      border-bottom: 1px solid #24292b;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.1;
+      letter-spacing: 0;
+      color: #f4f7f8;
+    }
+
+    .topbar p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .account-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .account-title-row .status-badge {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    .title-stack {
+      display: grid;
+      gap: 10px;
+    }
+
+    .subtitle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .subtitle-row p {
+      margin: 0;
+    }
+
+    .subtitle-row .view-switch {
+      width: fit-content;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .action-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel:hover,
+    .perf-card:hover,
+    .perf-panel:hover,
+    .week-card:hover {
+      border-color: #394144;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      padding: 18px;
+      min-height: 124px;
+      display: grid;
+      align-content: center;
+    }
+
+    .stat label {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 26px;
+      letter-spacing: 0;
+      color: #f6fafb;
+    }
+
+    .stat strong.clickable-metric {
+      width: fit-content;
+      cursor: pointer;
+      border-bottom: 1px dashed currentColor;
+    }
+
+    .stat strong.clickable-metric:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .stat strong.compact-total {
+      font-size: 20px;
+    }
+
+    .stat small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .positive {
+      color: var(--profit);
+    }
+
+    .negative {
+      color: var(--loss);
+    }
+
+    .stat strong.positive,
+    body.day-theme .stat strong.positive {
+      color: var(--profit);
+    }
+
+    .stat strong.negative,
+    body.day-theme .stat strong.negative {
+      color: var(--loss);
+    }
+
+    .warning {
+      color: var(--warning);
+    }
+
+    .weekday-panel {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .timeframe-panel {
+      margin-top: 0;
+    }
+
+    .weekday-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .weekday-header h3 {
+      margin: 0;
+      color: #f4f7f8;
+      font-size: 18px;
+    }
+
+    .weekday-header span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .weekday-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .weekday-card {
+      min-height: 82px;
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #121516;
+      border: 1px solid var(--line);
+    }
+
+    .weekday-linear {
+      display: grid;
+      gap: 4px;
+    }
+
+    .weekday-linear-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #edf2f4;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .weekday-linear-track {
+      height: 8px;
+      display: grid;
+      grid-template-columns: var(--win-share, 0%) 1fr;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #2a3032;
+    }
+
+    .weekday-linear-track span:first-child {
+      background: var(--profit);
+    }
+
+    .weekday-linear-track span:last-child {
+      background: transparent;
+    }
+
+    .weekday-linear-track.zero-record span:last-child {
+      background: var(--loss);
+    }
+
+    .weekday-info {
+      display: grid;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .weekday-info strong {
+      font-size: 14px;
+      color: #edf2f4;
+    }
+
+    .weekday-info span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    body.day-theme .weekday-header h3,
+    body.day-theme .weekday-info strong {
+      color: var(--text);
+    }
+
+    body.day-theme .weekday-card {
+      background: #f8fafb;
+    }
+
+    body.day-theme .weekday-linear-top {
+      color: var(--text);
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .media-inline {
+      display: grid;
+      grid-template-columns: minmax(88px, 0.75fr) minmax(0, 1.25fr);
+      gap: 8px;
+      align-items: end;
+    }
+
+    .media-inline input {
+      min-width: 0;
+    }
+
+    .media-upload,
+    .media-library {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .media-upload h3,
+    .media-library h3 {
+      margin: 0;
+      color: #f4f7f8;
+      font-size: 18px;
+    }
+
+    .media-library-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .media-library-header span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .file-drop {
+      display: grid;
+      gap: 8px;
+      padding: 16px;
+      border: 1px dashed #4b5458;
+      border-radius: 8px;
+      background: #101314;
+      color: #cbd4d8;
+    }
+
+    .file-drop input {
+      width: 100%;
+      color: var(--muted);
+    }
+
+    .media-gallery {
+      display: grid;
+      gap: 18px;
+    }
+
+    .media-month {
+      display: grid;
+      gap: 10px;
+    }
+
+    .media-month h4 {
+      margin: 0;
+      color: #edf2f4;
+      font-size: 15px;
+    }
+
+    .media-album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 8px;
+    }
+
+    .media-item {
+      display: grid;
+      gap: 7px;
+      padding: 7px;
+      border-radius: 8px;
+      background: #101314;
+      border: 1px solid var(--line);
+    }
+
+    .media-item.linked-focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(109, 91, 208, 0.32);
+    }
+
+    .media-preview {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 7px;
+      background: #0b0d0e;
+      object-fit: cover;
+      border: 1px solid #252b2d;
+      cursor: zoom-in;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .media-meta {
+      display: grid;
+      gap: 3px;
+    }
+
+    .media-meta strong {
+      color: #edf2f4;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .media-meta span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .media-link-list {
+      display: grid;
+      gap: 5px;
+    }
+
+    .media-link {
+      width: fit-content;
+      max-width: 150px;
+      padding: 0;
+      background: transparent;
+      color: var(--profit);
+      text-align: left;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: underline;
+      overflow-wrap: anywhere;
+    }
+
+    .media-link:hover {
+      color: #8fe0b6;
+    }
+
+    .media-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 14px;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.84);
+    }
+
+    .media-lightbox-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      color: #edf2f4;
+    }
+
+    .media-lightbox-header strong {
+      overflow-wrap: anywhere;
+    }
+
+    .media-lightbox-body {
+      display: grid;
+      place-items: center;
+      min-height: 0;
+    }
+
+    .media-lightbox-body img,
+    .media-lightbox-body video {
+      max-width: min(1100px, 96vw);
+      max-height: 82vh;
+      border-radius: 8px;
+      border: 1px solid #3a4245;
+      background: #0b0d0e;
+    }
+
+    .note-lightbox-card {
+      width: min(860px, 94vw);
+      max-height: 78vh;
+      overflow: auto;
+      padding: 24px;
+      border-radius: 8px;
+      border: 1px solid #3a4245;
+      background: #101314;
+      color: #edf2f4;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    body.day-theme .media-upload h3,
+    body.day-theme .media-library h3,
+    body.day-theme .media-month h4,
+    body.day-theme .media-meta strong {
+      color: var(--text);
+    }
+
+    body.day-theme .file-drop,
+    body.day-theme .media-item {
+      background: #f8fafb;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 760px);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .journal-right-stack {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .performance-winrates {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .performance-winrates .timeframe-panel {
+      grid-column: 1 / -1;
+    }
+
+    .journal-winrates {
+      gap: 10px;
+    }
+
+    .journal-winrates .performance-winrates {
+      gap: 10px;
+    }
+
+    .journal-winrates .weekday-panel {
+      padding: 10px;
+      gap: 8px;
+    }
+
+    .journal-winrates .weekday-header {
+      align-items: flex-start;
+    }
+
+    .journal-winrates .weekday-header h3 {
+      font-size: 13px;
+    }
+
+    .journal-winrates .weekday-header span {
+      font-size: 11px;
+    }
+
+    .journal-winrates .weekday-bars {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px;
+    }
+
+    .journal-winrates .weekday-card {
+      min-height: 76px;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .journal-winrates .weekday-linear-top {
+      font-size: 9px;
+    }
+
+    .journal-winrates .weekday-linear-track {
+      height: 6px;
+    }
+
+    .journal-winrates .weekday-info strong {
+      font-size: 11px;
+    }
+
+    .journal-winrates .weekday-info span {
+      font-size: 9px;
+    }
+
+    form.panel {
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .section-title {
+      margin: 0 0 2px;
+      font-size: 18px;
+      letter-spacing: 0;
+      color: #f4f7f8;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #c1c9cd;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 11px;
+      background: #101314;
+      color: var(--text);
+      min-height: 42px;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus,
+    .account-form input:focus {
+      outline: 2px solid rgba(109, 91, 208, 0.45);
+      border-color: #6d5bd0;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    .drawdown-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+      padding: 14px;
+      background: var(--panel-soft);
+      border-radius: 8px;
+      border: 1px solid var(--line);
+    }
+
+    .table-panel {
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-header h3 {
+      margin: 0;
+      font-size: 18px;
+      color: #f4f7f8;
+    }
+
+    .table-header span {
+      color: var(--muted);
+    }
+
+    .table-header span.positive,
+    #calendarMonthlyStats.positive {
+      color: var(--profit);
+    }
+
+    .table-header span.negative,
+    #calendarMonthlyStats.negative {
+      color: var(--loss);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 560px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    td {
+      color: #d6dde1;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #202425;
+      color: #aab4ba;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 76px;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #2c3336;
+      color: #dce3e7;
+    }
+
+    .pill.profit {
+      background: rgba(88, 197, 143, 0.16);
+      color: var(--profit);
+    }
+
+    .pill.loss {
+      background: rgba(239, 116, 108, 0.16);
+      color: var(--loss);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .status-badge.open {
+      background: rgba(224, 168, 79, 0.18);
+      color: var(--warning);
+    }
+
+    .status-badge.goal {
+      background: rgba(88, 197, 143, 0.16);
+      color: var(--profit);
+    }
+
+    .status-badge.closed {
+      background: rgba(239, 116, 108, 0.16);
+      color: var(--loss);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 7px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-grid;
+      place-items: center;
+      background: #262c2f;
+      color: #dce4e8;
+      font-weight: 900;
+    }
+
+    .icon-btn.delete {
+      background: rgba(239, 116, 108, 0.16);
+      color: var(--loss);
+    }
+
+    .empty {
+      padding: 42px 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .view-switch {
+      display: inline-flex;
+      padding: 4px;
+      gap: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #121516;
+    }
+
+    .account-utility .view-switch {
+      width: 100%;
+    }
+
+    .account-utility .view-btn {
+      flex: 1;
+    }
+
+    .view-btn {
+      border-radius: 7px;
+      padding: 8px 12px;
+      background: transparent;
+      color: #aab4ba;
+      font-weight: 800;
+    }
+
+    .view-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .view-panel {
+      display: grid;
+      gap: 22px;
+    }
+
+    .performance-dashboard {
+      background: #0f1112;
+      color: #edf2f4;
+      border-radius: 8px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+      border: 1px solid #242b2d;
+      box-shadow: var(--shadow);
+    }
+
+    .performance-top {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .perf-card,
+    .perf-panel,
+    .week-card {
+      background: var(--panel);
+      border: 1px solid #2a3032;
+      border-radius: 8px;
+    }
+
+    .perf-card {
+      min-height: 86px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .perf-card.visual {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .perf-card.visual .metric-copy {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .perf-card label,
+    .perf-panel h3,
+    .week-card span {
+      color: #aab4ba;
+    }
+
+    .perf-card label {
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .perf-card strong {
+      font-size: 22px;
+      letter-spacing: 0;
+    }
+
+    .perf-card small {
+      color: #87939a;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+
+    .mini-donut {
+      width: 46px;
+      height: 46px;
+    }
+
+    .mini-donut svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .avg-donut {
+      min-width: 66px;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+    }
+
+    .avg-labels,
+    .streak-mini {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: #87939a;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .avg-labels {
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+    }
+
+    .avg-labels .positive,
+    .streak-mini .positive {
+      color: var(--profit);
+    }
+
+    .avg-labels .negative,
+    .streak-mini .negative {
+      color: var(--loss);
+    }
+
+    .streak-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      border: 3px solid #2a3032;
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .streak-chip.positive {
+      border-color: var(--profit);
+      color: var(--profit);
+    }
+
+    .streak-chip.negative {
+      border-color: var(--loss);
+      color: var(--loss);
+    }
+
+    .performance-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.75fr) minmax(560px, 1.65fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .performance-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .perf-panel {
+      padding: 16px;
+      min-height: 320px;
+    }
+
+    .perf-panel h3 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: #e8eef2;
+    }
+
+    .chart-box {
+      min-height: 270px;
+    }
+
+    .chart-box svg {
+      width: 100%;
+      min-height: 260px;
+      display: block;
+    }
+
+    .score-box {
+      display: grid;
+      gap: 12px;
+    }
+
+    .radar-box svg {
+      width: 100%;
+      min-height: 270px;
+      display: block;
+    }
+
+    .score-footer {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .score-footer label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .score-footer strong {
+      display: block;
+      margin-top: 4px;
+      color: #edf2f4;
+      font-size: 28px;
+    }
+
+    .score-meter {
+      height: 8px;
+      border-radius: 999px;
+      background: #2a3032;
+      position: relative;
+    }
+
+    .score-meter.positive {
+      background: var(--profit);
+    }
+
+    .score-meter.negative {
+      background: var(--loss);
+    }
+
+    .score-meter::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: var(--score-left, 0%);
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: currentColor;
+      border: 2px solid #13201b;
+      transform: translate(-50%, -50%);
+    }
+
+    .score-scale {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      color: #8b969c;
+      font-size: 11px;
+    }
+
+    .chart-empty,
+    .calendar-empty {
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      color: #87939a;
+      text-align: center;
+    }
+
+    .calendar-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 170px;
+      gap: 16px;
+    }
+
+    .calendar-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .month-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .month-nav-btn {
+      min-width: 36px;
+      height: 34px;
+      border-radius: 8px;
+      background: #24292b;
+      color: #edf2f4;
+      border: 1px solid #343b3e;
+      font-weight: 900;
+    }
+
+    .month-nav-btn:hover {
+      background: #2f3639;
+    }
+
+    .month-nav-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    body.day-theme .month-nav-btn {
+      background: #eef3f6;
+      color: #17212b;
+      border-color: var(--line);
+    }
+
+    .calendar-title strong {
+      font-size: 18px;
+    }
+
+    .calendar-title span {
+      color: #65c7a3;
+      font-weight: 900;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(84px, 1fr));
+      gap: 5px;
+    }
+
+    .calendar-head,
+    .calendar-day {
+      border-radius: 6px;
+      border: 1px solid #2a3032;
+    }
+
+    .calendar-head {
+      padding: 9px 6px;
+      text-align: center;
+      color: #d9e1e5;
+      font-size: 13px;
+      font-weight: 900;
+      background: #151819;
+    }
+
+    .calendar-day {
+      min-height: 112px;
+      padding: 10px;
+      background: #222526;
+      display: grid;
+      align-content: start;
+      gap: 6px;
+    }
+
+    .calendar-day.muted {
+      background: #151819;
+      color: #596368;
+    }
+
+    .calendar-day.profit {
+      background: #0e3328;
+      border-color: #1d7b5b;
+    }
+
+    .calendar-day.loss {
+      background: #51201d;
+      border-color: #a23831;
+    }
+
+    .day-num {
+      justify-self: end;
+      color: #c5cdd2;
+      font-size: 13px;
+    }
+
+    .day-pnl {
+      align-self: end;
+      font-weight: 900;
+      font-size: 18px;
+      text-align: right;
+    }
+
+    .day-meta {
+      color: #a9b2b8;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    .week-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .week-card {
+      padding: 13px;
+      display: grid;
+      gap: 5px;
+    }
+
+    .week-card strong {
+      font-size: 20px;
+    }
+
+    .week-card small {
+      color: #8b969c;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 1080px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        min-height: auto;
+      }
+
+      .account-list {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+
+      .content-grid,
+      .media-grid,
+      .performance-top,
+      .performance-winrates,
+      .performance-grid,
+      .calendar-panel,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .calendar-grid {
+        grid-template-columns: repeat(7, minmax(58px, 1fr));
+      }
+
+      .weekday-bars {
+        grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 18px;
+      }
+
+      .topbar {
+        display: grid;
+      }
+
+      .actions {
+        justify-content: stretch;
+      }
+
+      .action-tools {
+        width: 100%;
+      }
+
+      .subtitle-row .view-switch {
+        width: 100%;
+      }
+
+      .subtitle-row .view-btn {
+        flex: 1;
+      }
+
+      .actions button,
+      .actions label {
+        flex: 1 1 150px;
+      }
+
+      .field-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .stat {
+        min-height: 68px;
+        padding: 10px 12px;
+        border-radius: 12px;
+      }
+
+      .stat label {
+        font-size: 9px;
+      }
+
+      .stat strong,
+      .stat strong.compact-total {
+        margin-top: 5px;
+        font-size: 18px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      html.phone-shell body {
+        background:
+          radial-gradient(circle at 20% -10%, rgba(109, 91, 208, 0.28), transparent 34%),
+          linear-gradient(180deg, #111516 0%, #080a0b 100%);
+        min-height: 100svh;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html.phone-shell body.day-theme {
+        background:
+          radial-gradient(circle at 16% -8%, rgba(79, 70, 184, 0.16), transparent 32%),
+          linear-gradient(180deg, #eef3f6 0%, #dfe8ed 100%);
+      }
+
+      html.phone-shell body.phone-panel-open {
+        overflow: hidden;
+      }
+
+      html.phone-shell .app {
+        min-height: 100svh;
+        display: block;
+        background: transparent;
+      }
+
+      html.phone-shell aside {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 30;
+        width: min(88vw, 420px);
+        min-height: 100svh;
+        padding: calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+        gap: 12px;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        border-bottom: 0;
+        background: rgba(14, 17, 18, 0.88);
+        backdrop-filter: blur(18px);
+        box-shadow: 22px 0 44px rgba(0, 0, 0, 0.34);
+        overflow-y: auto;
+        transform: translateX(calc(-100% - 18px));
+        transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms ease;
+        will-change: transform;
+      }
+
+      html.phone-shell body.day-theme aside {
+        background: rgba(255, 255, 255, 0.86);
+      }
+
+      html.phone-shell body.phone-panel-open aside {
+        transform: translateX(0);
+      }
+
+      html.phone-shell .phone-panel-scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 25;
+        display: block;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 260ms ease;
+      }
+
+      html.phone-shell body.phone-panel-open .phone-panel-scrim {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      html.phone-shell .phone-panel-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        align-self: flex-end;
+        width: 36px;
+        height: 36px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      html.phone-shell body.day-theme .phone-panel-close {
+        background: rgba(15, 23, 42, 0.06);
+        border-color: rgba(15, 23, 42, 0.08);
+      }
+
+      html.phone-shell .brand {
+        gap: 2px;
+      }
+
+      html.phone-shell .brand h1 {
+        font-size: 19px;
+        letter-spacing: 0;
+      }
+
+      html.phone-shell .brand p,
+      html.phone-shell .sidebar-label {
+        display: none;
+      }
+
+      html.phone-shell .account-form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+      }
+
+      html.phone-shell .account-form input,
+      html.phone-shell .account-form .primary-btn {
+        min-height: 42px;
+        border-radius: 14px;
+      }
+
+      html.phone-shell .account-form .primary-btn {
+        padding: 0 14px;
+        white-space: nowrap;
+      }
+
+      html.phone-shell .account-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        overflow: visible;
+      }
+
+      html.phone-shell .account-list::-webkit-scrollbar,
+      html.phone-shell .table-wrap::-webkit-scrollbar,
+      html.phone-shell .stats::-webkit-scrollbar {
+        display: none;
+      }
+
+      html.phone-shell .account-tab {
+        min-width: 0;
+        border-radius: 18px;
+        box-shadow: none;
+      }
+
+      html.phone-shell .account-utility {
+        display: grid;
+        grid-template-columns: 1fr;
+        align-items: center;
+        gap: 8px;
+      }
+
+      html.phone-shell .account-utility details {
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      html.phone-shell .account-utility summary,
+      html.phone-shell .account-utility .view-switch {
+        min-height: 38px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 9px 12px;
+      }
+
+      html.phone-shell body.day-theme .account-utility summary,
+      html.phone-shell body.day-theme .account-utility .view-switch {
+        background: rgba(15, 23, 42, 0.06);
+        border-color: rgba(15, 23, 42, 0.08);
+      }
+
+      html.phone-shell .utility-list {
+        position: static;
+        margin-top: 8px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      html.phone-shell .account-utility .view-switch {
+        width: auto;
+        padding: 3px;
+      }
+
+      html.phone-shell .sidebar-tools {
+        padding: 0;
+      }
+
+      html.phone-shell main {
+        padding: calc(10px + env(safe-area-inset-top)) 10px calc(128px + env(safe-area-inset-bottom));
+      }
+
+      html.phone-shell .topbar {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 10px;
+        align-items: start;
+        padding: 4px 0 12px;
+        border-bottom: 0;
+      }
+
+      html.phone-shell .phone-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        font-weight: 900;
+        box-shadow: 0 12px 22px rgba(0, 0, 0, 0.18);
+      }
+
+      html.phone-shell body.day-theme .phone-menu-btn {
+        background: rgba(255, 255, 255, 0.8);
+        border-color: rgba(15, 23, 42, 0.08);
+      }
+
+      html.phone-shell .title-stack h2 {
+        font-size: 20px;
+        line-height: 1.12;
+      }
+
+      html.phone-shell .account-title-row .status-badge {
+        padding: 4px 9px;
+        font-size: 10px;
+      }
+
+      html.phone-shell .subtitle-row {
+        display: block;
+      }
+
+      html.phone-shell .subtitle-row p {
+        margin-top: 5px;
+        font-size: 12px;
+      }
+
+      html.phone-shell .subtitle-row .view-switch {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        z-index: 35;
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+        padding: 6px;
+        width: auto;
+        max-width: calc(100vw - 24px);
+        box-sizing: border-box;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        background: rgba(17, 21, 22, 0.9);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+        backdrop-filter: blur(18px);
+      }
+
+      html.phone-shell body.day-theme .subtitle-row .view-switch {
+        background: rgba(255, 255, 255, 0.88);
+        border-color: rgba(15, 23, 42, 0.08);
+        box-shadow: 0 14px 34px rgba(20, 31, 40, 0.16);
+      }
+
+      html.phone-shell .subtitle-row .view-btn {
+        width: 100%;
+        min-width: 0;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        padding: 7px 2px;
+        font-size: clamp(8px, 2.25vw, 10px);
+        line-height: 1;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      html.phone-shell .actions {
+        grid-column: 1 / -1;
+        margin-top: 12px;
+      }
+
+      html.phone-shell .action-tools {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      html.phone-shell .action-tools #resetBtn {
+        grid-column: 1 / -1;
+      }
+
+      html.phone-shell .ghost-btn,
+      html.phone-shell .primary-btn,
+      html.phone-shell .field input,
+      html.phone-shell .field select,
+      html.phone-shell .field textarea {
+        border-radius: 14px;
+      }
+
+      html.phone-shell .stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 2px 0 12px;
+        padding: 0;
+        overflow: visible;
+      }
+
+      html.phone-shell .stat {
+        min-width: 0;
+        min-height: 66px;
+        padding: 10px 12px;
+        border-radius: 14px;
+      }
+
+      html.phone-shell .stat label {
+        font-size: 9px;
+      }
+
+      html.phone-shell .stat strong,
+      html.phone-shell .stat strong.compact-total {
+        margin-top: 4px;
+        font-size: 18px;
+      }
+
+      html.phone-shell .content-grid,
+      html.phone-shell .performance-top,
+      html.phone-shell .performance-grid,
+      html.phone-shell .media-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      html.phone-shell .panel,
+      html.phone-shell .perf-card,
+      html.phone-shell .perf-panel,
+      html.phone-shell .media-library,
+      html.phone-shell .media-upload {
+        border-radius: 22px;
+        background: rgba(23, 26, 27, 0.82);
+        border-color: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.2);
+      }
+
+      html.phone-shell body.day-theme .panel,
+      html.phone-shell body.day-theme .perf-card,
+      html.phone-shell body.day-theme .perf-panel,
+      html.phone-shell body.day-theme .media-library,
+      html.phone-shell body.day-theme .media-upload {
+        background: rgba(255, 255, 255, 0.86);
+        border-color: rgba(15, 23, 42, 0.08);
+      }
+
+      html.phone-shell .field-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      html.phone-shell .field.full,
+      html.phone-shell .drawdown-row,
+      html.phone-shell #tradeForm > .primary-btn,
+      html.phone-shell #cancelEditBtn {
+        grid-column: 1 / -1;
+      }
+
+      html.phone-shell .drawdown-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+      }
+
+      html.phone-shell .field label {
+        font-size: 10px;
+      }
+
+      html.phone-shell .field input,
+      html.phone-shell .field select {
+        min-height: 44px;
+      }
+
+      html.phone-shell .journal-winrates .performance-winrates {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      html.phone-shell .weekday-bars {
+        grid-template-columns: 1fr;
+      }
+
+      html.phone-shell .weekday-card {
+        min-height: 66px;
+        border-radius: 16px;
+      }
+
+      html.phone-shell .table-panel {
+        padding: 0;
+        overflow: hidden;
+      }
+
+      html.phone-shell .table-header {
+        padding: 14px;
+      }
+
+      html.phone-shell .table-wrap {
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+
+      html.phone-shell table {
+        min-width: 980px;
+      }
+
+      html.phone-shell #payoutsView .table-panel {
+        border-radius: 16px;
+      }
+
+      html.phone-shell #payoutsView .table-header {
+        padding: 10px 12px;
+        min-height: 46px;
+      }
+
+      html.phone-shell #payoutsView .table-header h3 {
+        font-size: 18px;
+        line-height: 1.1;
+      }
+
+      html.phone-shell #payoutsView .table-header span {
+        font-size: 13px;
+      }
+
+      html.phone-shell #payoutWrap {
+        overflow-x: visible;
+        padding-bottom: 0;
+      }
+
+      html.phone-shell #payoutWrap table {
+        min-width: 0;
+        table-layout: fixed;
+      }
+
+      html.phone-shell #payoutWrap th,
+      html.phone-shell #payoutWrap td {
+        padding: 9px 12px;
+        font-size: 12px;
+      }
+
+      html.phone-shell #payoutWrap th {
+        font-size: 10px;
+      }
+
+      html.phone-shell #payoutWrap td strong {
+        font-size: 13px;
+      }
+
+      html.phone-shell #payoutWrap .icon-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 10px;
+      }
+
+      html.phone-shell .performance-dashboard {
+        padding: 0;
+        border: 0;
+        background: transparent;
+      }
+
+      html.phone-shell .performance-top {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin: 0 0 10px;
+        padding: 0;
+        overflow: visible;
+      }
+
+      html.phone-shell .perf-card {
+        min-width: 0;
+        min-height: 72px;
+        padding: 9px;
+      }
+
+      html.phone-shell .perf-card:nth-child(5) {
+        grid-column: 1 / -1;
+      }
+
+      html.phone-shell .perf-card label {
+        font-size: 9px;
+      }
+
+      html.phone-shell .perf-card strong {
+        font-size: 18px;
+      }
+
+      html.phone-shell .perf-card small {
+        font-size: 9px;
+      }
+
+      html.phone-shell .mini-donut {
+        width: 34px;
+        height: 34px;
+      }
+
+      html.phone-shell .avg-donut {
+        min-width: 48px;
+      }
+
+      html.phone-shell .perf-panel {
+        min-height: auto;
+        padding: 12px;
+      }
+
+      html.phone-shell .perf-panel h3 {
+        margin-bottom: 8px;
+        font-size: 15px;
+      }
+
+      html.phone-shell .chart-box,
+      html.phone-shell .chart-empty {
+        min-height: 190px;
+      }
+
+      html.phone-shell .chart-box svg {
+        min-height: 190px;
+      }
+
+      html.phone-shell .radar-box svg {
+        min-height: 200px;
+      }
+
+      html.phone-shell .score-footer {
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 10px;
+        padding-top: 10px;
+      }
+
+      html.phone-shell .score-footer label {
+        font-size: 10px;
+      }
+
+      html.phone-shell .score-footer strong {
+        font-size: 22px;
+      }
+
+      html.phone-shell .calendar-panel {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      html.phone-shell .calendar-title {
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      html.phone-shell .calendar-title strong {
+        font-size: 17px;
+      }
+
+      html.phone-shell .calendar-title span {
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      html.phone-shell .month-nav-btn {
+        min-width: 32px;
+        height: 30px;
+        border-radius: 8px;
+      }
+
+      html.phone-shell .calendar-grid {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 3px;
+      }
+
+      html.phone-shell .calendar-head {
+        padding: 6px 2px;
+        font-size: 10px;
+      }
+
+      html.phone-shell .calendar-day {
+        min-height: 54px;
+        border-radius: 8px;
+        padding: 5px;
+        gap: 2px;
+      }
+
+      html.phone-shell .day-num {
+        font-size: 10px;
+      }
+
+      html.phone-shell .day-pnl {
+        font-size: 12px;
+        line-height: 1.1;
+      }
+
+      html.phone-shell .day-meta {
+        font-size: 9px;
+        line-height: 1.15;
+      }
+
+      html.phone-shell .week-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      html.phone-shell .week-card {
+        padding: 10px;
+        border-radius: 14px;
+      }
+
+      html.phone-shell .week-card strong {
+        font-size: 16px;
+      }
+
+      html.phone-shell .week-card small {
+        font-size: 10px;
+      }
+
+      html.phone-shell .media-album-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      html.phone-shell .media-item {
+        border-radius: 16px;
+      }
+
+      html.phone-shell .media-preview {
+        height: 92px;
+      }
+
+      html.phone-shell .media-lightbox {
+        inset: 0;
+        border-radius: 0;
+        padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <button class="phone-panel-close" id="closePhonePanelBtn" type="button" aria-label="Close account panel">X</button>
+      <div class="brand">
+        <div class="brand-title">
+          <img class="brand-mark" src="trade-notes-logo.png" alt="" aria-hidden="true">
+          <h1>Trading Account Journal</h1>
+        </div>
+        <p>Record every setup, result, profit, loss, and account drawdown in one place.</p>
+      </div>
+
+      <form class="account-form" id="accountForm">
+        <input id="accountName" type="text" placeholder="New account name" autocomplete="off" required>
+        <button class="primary-btn" type="submit">Add Account</button>
+      </form>
+
+      <div class="sidebar-label">Trading Accounts</div>
+      <div class="account-list" id="accountList"></div>
+      <div class="account-utility">
+        <details>
+          <summary>Archived Accounts</summary>
+          <div class="details-content">
+            <div class="utility-list" id="archivedAccountList"></div>
+          </div>
+        </details>
+        <details>
+          <summary>Recycle Bin</summary>
+          <div class="details-content">
+            <div class="utility-list" id="recycleAccountList"></div>
+          </div>
+        </details>
+        <details>
+          <summary>Tools</summary>
+          <div class="details-content">
+            <div class="sidebar-tools">
+              <button class="ghost-btn" id="exportBtn" type="button">Export CSV</button>
+              <label class="ghost-btn" for="importInput">Import CSV</label>
+              <input class="hidden" id="importInput" type="file" accept=".csv,text/csv">
+              <button class="ghost-btn" id="exportBackupBtn" type="button">Export Backup</button>
+              <label class="ghost-btn" for="importBackupInput">Import Backup</label>
+              <input class="hidden" id="importBackupInput" type="file" accept=".json,application/json">
+              <button class="ghost-btn" id="resetBtn" type="button">Clear Current Account</button>
+            </div>
+          </div>
+        </details>
+        <details>
+          <summary>OneDrive Backup Link</summary>
+          <div class="details-content">
+            <div class="onedrive-sync">
+              <label>
+                <span>Backup file link</span>
+                <input id="oneDriveBackupLink" type="url" placeholder="Paste OneDrive share link">
+              </label>
+              <div class="onedrive-actions">
+                <button class="primary-btn" id="saveOneDriveLinkBtn" type="button">Save Link</button>
+                <button class="ghost-btn" id="openOneDriveLinkBtn" type="button">Open Link</button>
+                <button class="ghost-btn" id="loadOneDriveLinkBtn" type="button">Load Link</button>
+              </div>
+              <p id="oneDriveLinkStatus">Paste the shared link for trade-notes-onedrive-backup.json.</p>
+            </div>
+          </div>
+        </details>
+        <div class="sidebar-label">Theme</div>
+        <div class="view-switch" aria-label="Theme switcher">
+          <button class="view-btn" type="button" data-theme="day">Day</button>
+          <button class="view-btn active" type="button" data-theme="night">Night</button>
+        </div>
+      </div>
+    </aside>
+    <div class="phone-panel-scrim" id="phonePanelScrim"></div>
+
+    <main>
+      <div class="topbar">
+        <button class="phone-menu-btn" id="phoneMenuBtn" type="button" aria-label="Open account panel">Menu</button>
+        <div class="title-stack">
+          <div class="account-title-row">
+            <h2 id="activeTitle">Account</h2>
+            <span class="status-badge open hidden" id="accountStatus">Open</span>
+          </div>
+          <div class="subtitle-row">
+            <p id="activeSubtitle">Choose or create an account to begin tracking orders.</p>
+            <div class="view-switch" aria-label="View switcher">
+              <button class="view-btn active" type="button" data-view="journal">Journal</button>
+              <button class="view-btn" type="button" data-view="records">Records</button>
+              <button class="view-btn" type="button" data-view="winrates">Win Rates</button>
+              <button class="view-btn" type="button" data-view="performance">Performance</button>
+              <button class="view-btn" type="button" data-view="media">Media</button>
+              <button class="view-btn" type="button" data-view="payouts">Payout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="view-panel" id="journalView">
+        <section class="stats" aria-label="Account totals">
+          <div class="panel stat">
+            <label>Total Profit</label>
+            <strong class="compact-total" id="totalProfit">$0</strong>
+          </div>
+          <div class="panel stat">
+            <label>Total Loss</label>
+            <strong class="compact-total" id="totalLoss">$0</strong>
+          </div>
+          <div class="panel stat">
+            <label>Net P/L</label>
+            <strong class="clickable-metric" id="netPnl" role="button" tabindex="0" title="Click to record payout">$0</strong>
+          </div>
+          <div class="panel stat">
+            <label>Drawdown Remaining</label>
+            <strong id="drawdownRemaining">$2,000</strong>
+          </div>
+        </section>
+
+        <section class="content-grid">
+          <form class="panel" id="tradeForm">
+            <h3 class="section-title" id="formTitle">New Order</h3>
+            <input type="hidden" id="editingId">
+
+            <div class="drawdown-row">
+              <div class="field">
+                <label for="drawdownLimit">Account drawdown limit</label>
+                <input id="drawdownLimit" type="number" min="1" max="1000000" step="1" value="2000">
+              </div>
+              <button class="ghost-btn" id="saveLimitBtn" type="button">Save</button>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <label for="tradeDate">Date</label>
+                <input id="tradeDate" type="date" required>
+              </div>
+              <div class="field">
+                <label for="instrument">Instrument</label>
+                <input id="instrument" type="text" value="MSE1!" placeholder="Enter instrument" autocomplete="off" required>
+              </div>
+              <div class="field">
+                <label for="orderSide">Buy / Sell</label>
+                <select id="orderSide" required>
+                  <option value="Buy">Buy</option>
+                  <option value="Sell">Sell</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="unit">Unit</label>
+                <input id="unit" type="number" min="1" max="1000000" step="1" value="1" required>
+              </div>
+              <div class="field">
+                <label for="timeframe">Timeframe</label>
+                <select id="timeframe" required>
+                  <option value="5 min">5 min</option>
+                  <option value="15 mins">15 mins</option>
+                  <option value="30 mins">30 mins</option>
+                  <option value="1H">1H</option>
+                  <option value="2H">2H</option>
+                  <option value="3H">3H</option>
+                  <option value="4H">4H</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="timespanValue">Timespan</label>
+                <input id="timespanValue" type="number" min="1" step="1" value="1" inputmode="numeric" placeholder="Enter any timespan" required>
+              </div>
+              <div class="field">
+                <label for="timespanUnit">Timespan unit</label>
+                <select id="timespanUnit" required>
+                  <option value="Minutes">Minutes</option>
+                  <option value="Hours">Hours</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="timeZone">Time zone</label>
+                <select id="timeZone" required>
+                  <option value="Sydney">Sydney</option>
+                  <option value="Asia">Asia</option>
+                  <option value="London">London</option>
+                  <option value="New York">New York</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lastWeekTrend">Last week trend</label>
+                <select id="lastWeekTrend" required>
+                  <option value="Bullish">Bullish</option>
+                  <option value="Bearish">Bearish</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="lastDayTrend">Last day trend</label>
+                <select id="lastDayTrend" required>
+                  <option value="Bullish">Bullish</option>
+                  <option value="Bearish">Bearish</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="orderLimit">Set order limit</label>
+                <select id="orderLimit" required>
+                  <option value="Support">Support</option>
+                  <option value="Resistance">Resistance</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="result">Result</label>
+                <select id="result" required>
+                  <option value="Take Profit">Take Profit</option>
+                  <option value="Stop Loss">Stop Loss</option>
+                  <option value="Breakeven">Breakeven</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="takeProfit">Profit amount ($)</label>
+                <input id="takeProfit" type="number" min="0.01" step="0.01" value="100" inputmode="decimal" placeholder="Enter profit amount" required>
+              </div>
+              <div class="field full">
+                <label for="stopLoss">Loss amount ($)</label>
+                <div class="media-inline">
+                  <input id="stopLoss" type="number" min="0.01" step="0.01" value="100" inputmode="decimal" placeholder="Enter loss amount" required>
+                  <input id="orderMediaInput" type="file" accept="image/*,video/*" multiple aria-label="Order photo or video">
+                </div>
+              </div>
+              <div class="field full">
+                <label for="linkedNote">Linked note</label>
+                <textarea id="linkedNote" placeholder="Specific note for this order. It will be linked from the Journal table to the Notes tab."></textarea>
+              </div>
+            </div>
+
+            <button class="primary-btn" type="submit">Save Order</button>
+            <button class="ghost-btn hidden" id="cancelEditBtn" type="button">Cancel Edit</button>
+          </form>
+        </section>
+      </section>
+
+      <section class="view-panel hidden" id="recordsView">
+        <section class="panel table-panel">
+          <div class="table-header">
+            <h3>Order Records</h3>
+            <span id="orderCount">0 orders</span>
+          </div>
+          <div class="table-wrap" id="tableWrap"></div>
+        </section>
+      </section>
+
+      <section class="view-panel hidden" id="payoutsView">
+        <section class="panel table-panel">
+          <div class="table-header">
+            <h3>Payout Records</h3>
+            <span id="payoutCount">0 payouts</span>
+          </div>
+          <div class="table-wrap" id="payoutWrap"></div>
+        </section>
+      </section>
+
+      <section class="view-panel hidden" id="winratesView">
+        <section class="journal-winrates">
+          <section class="performance-winrates">
+            <section class="panel weekday-panel">
+              <div class="weekday-header">
+                <h3>Win rate by weekday</h3>
+                <span id="weekdayBestWorst">No closed trades yet.</span>
+              </div>
+              <div class="weekday-bars" id="weekdayWinrateChart"></div>
+            </section>
+
+            <section class="panel weekday-panel timezone-panel">
+              <div class="weekday-header">
+                <h3>Win rate by time zone</h3>
+                <span id="timezoneBestWorst">No closed trades yet.</span>
+              </div>
+              <div class="weekday-bars" id="timezoneWinrateChart"></div>
+            </section>
+
+            <section class="panel weekday-panel trend-panel">
+              <div class="weekday-header">
+                <h3>Win rate by trend</h3>
+                <span id="trendBestWorst">No closed trades yet.</span>
+              </div>
+              <div class="weekday-bars" id="trendWinrateChart"></div>
+            </section>
+
+            <section class="panel weekday-panel side-panel">
+              <div class="weekday-header">
+                <h3>Win rate by Buy/Sell</h3>
+                <span id="sideBestWorst">No closed trades yet.</span>
+              </div>
+              <div class="weekday-bars" id="sideWinrateChart"></div>
+            </section>
+
+            <section class="panel weekday-panel timeframe-panel">
+              <div class="weekday-header">
+                <h3>Win rate by timeframe</h3>
+                <span id="timeframeBestWorst">No closed trades yet.</span>
+              </div>
+              <div class="weekday-bars" id="timeframeWinrateChart"></div>
+            </section>
+          </section>
+        </section>
+      </section>
+
+      <section class="view-panel hidden" id="performanceView">
+        <div class="performance-dashboard">
+          <section class="performance-top" aria-label="Performance summary">
+            <div class="perf-card">
+              <label>Net P/L</label>
+              <strong id="perfNetPnl">$0</strong>
+              <small id="perfTradeCount">0 trades</small>
+            </div>
+            <div class="perf-card visual">
+              <div class="metric-copy">
+                <label>Trade Win %</label>
+                <strong id="perfWinRate">0%</strong>
+                <small id="perfWinLossCount">0 wins | 0 losses</small>
+              </div>
+              <div class="mini-donut" id="perfWinDonut" aria-hidden="true"></div>
+            </div>
+            <div class="perf-card visual">
+              <div class="metric-copy">
+                <label>Avg Win/Loss Trade</label>
+                <strong id="perfAvgRatio">0.00</strong>
+                <small id="perfAvgValues">$0 avg win | $0 avg loss</small>
+              </div>
+              <div class="avg-donut">
+                <div class="mini-donut" id="perfAvgBar" aria-hidden="true"></div>
+                <div class="avg-labels">
+                  <span class="positive" id="perfAvgWinMini">$0</span>
+                  <span class="negative" id="perfAvgLossMini">$0</span>
+                </div>
+              </div>
+            </div>
+            <div class="perf-card visual">
+              <div class="metric-copy">
+                <label>Profit Factor</label>
+                <strong id="perfProfitFactor">0.00</strong>
+                <small>Gross profit divided by gross loss.</small>
+              </div>
+              <div class="mini-donut" id="perfFactorDonut" aria-hidden="true"></div>
+            </div>
+            <div class="perf-card visual">
+              <div class="metric-copy">
+                <label>Current Streak</label>
+                <strong id="perfStreak">0</strong>
+                <small id="perfStreakLabel">No closed streak</small>
+              </div>
+              <div class="streak-mini">
+                <span class="streak-chip" id="perfStreakChip">0</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="performance-grid">
+            <div class="performance-stack">
+              <div class="perf-panel">
+                <h3>Daily net cumulative P/L</h3>
+                <div class="chart-box" id="cumulativeChart"></div>
+              </div>
+
+              <div class="perf-panel">
+                <h3>Trading score</h3>
+                <div class="score-box">
+                  <div class="radar-box" id="scoreRadar"></div>
+                  <div class="score-footer">
+                    <div>
+                      <label>Your Score</label>
+                      <strong id="scoreValue">0.00</strong>
+                    </div>
+                    <div>
+                      <div class="score-meter" id="scoreMeter"></div>
+                      <div class="score-scale">
+                        <span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="perf-panel calendar-panel">
+              <div>
+                <div class="calendar-title">
+                  <div class="month-controls">
+                    <button class="month-nav-btn" id="prevMonthBtn" type="button" title="Previous month">&lt;</button>
+                    <strong id="calendarTitle">Month</strong>
+                    <button class="month-nav-btn" id="nextMonthBtn" type="button" title="Next month">&gt;</button>
+                  </div>
+                  <span id="calendarMonthlyStats">$0</span>
+                </div>
+                <div class="calendar-grid" id="calendarGrid"></div>
+              </div>
+              <div class="week-list" id="weekSummary"></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view-panel hidden" id="mediaView">
+        <section class="panel media-library">
+          <div class="media-library-header">
+            <h3>Uploaded media</h3>
+            <span id="mediaCount">0 files</span>
+          </div>
+          <div class="media-gallery" id="mediaGallery"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div class="account-context-menu hidden" id="accountContextMenu">
+    <button type="button" data-context-action="archive">Archive account</button>
+    <button class="danger" type="button" data-context-action="delete">Move to Recycle Bin</button>
+  </div>
+  <div class="media-context-menu hidden" id="mediaContextMenu">
+    <button type="button" data-media-context-action="delete">Delete media</button>
+  </div>
+  <div class="payout-context-menu hidden" id="payoutContextMenu">
+    <button type="button" data-payout-context-action="edit">Edit payout</button>
+    <button class="danger" type="button" data-payout-context-action="delete">Delete payout</button>
+  </div>
+  <div class="media-lightbox hidden" id="mediaLightbox">
+    <div class="media-lightbox-header">
+      <strong id="mediaLightboxTitle">Media</strong>
+      <button class="ghost-btn" id="closeMediaLightbox" type="button">Close</button>
+    </div>
+    <div class="media-lightbox-body" id="mediaLightboxBody"></div>
+  </div>
+  <div class="media-lightbox hidden" id="noteLightbox">
+    <div class="media-lightbox-header">
+      <strong id="noteLightboxTitle">Linked note</strong>
+      <button class="ghost-btn" id="closeNoteLightbox" type="button">Close</button>
+    </div>
+    <div class="media-lightbox-body" id="noteLightboxBody"></div>
+  </div>
+  <script>
+    const STORAGE_KEY = "trading-account-journal-v1";
+    const THEME_KEY = "trading-account-journal-theme";
+    const LOCAL_UPDATED_KEY = "trading-account-journal-updated-at";
+    const ONEDRIVE_LINK_KEY = "trading-account-journal-onedrive-backup-link";
+    const ONEDRIVE_BACKUP_NAME = "trade-notes-onedrive-backup.json";
+    const MEDIA_DB_NAME = "trading-account-journal-media";
+    const MEDIA_STORE_NAME = "orderMedia";
+    const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+    const fields = [
+      "tradeDate",
+      "instrument",
+      "orderSide",
+      "unit",
+      "timeframe",
+      "timespanValue",
+      "timespanUnit",
+      "timeZone",
+      "lastWeekTrend",
+      "lastDayTrend",
+      "orderLimit",
+      "result",
+      "takeProfit",
+      "stopLoss",
+      "linkedNote"
+    ];
+
+    const blankState = {
+      activeAccountId: "",
+      accounts: [],
+      archivedAccounts: [],
+      deletedAccounts: []
+    };
+
+    let state = loadState();
+    let contextAccountId = "";
+    let contextMediaId = "";
+    let contextPayoutId = "";
+    let selectedPerformanceMonth = "";
+    let accountLongPressTimer = null;
+    let accountLongPressTriggered = false;
+    let mediaLongPressTimer = null;
+    let mediaLongPressTriggered = false;
+    let payoutLongPressTimer = null;
+    let payoutLongPressTriggered = false;
+
+    const els = {
+      accountForm: document.querySelector("#accountForm"),
+      accountName: document.querySelector("#accountName"),
+      accountList: document.querySelector("#accountList"),
+      archivedAccountList: document.querySelector("#archivedAccountList"),
+      recycleAccountList: document.querySelector("#recycleAccountList"),
+      accountContextMenu: document.querySelector("#accountContextMenu"),
+      phoneMenuBtn: document.querySelector("#phoneMenuBtn"),
+      closePhonePanelBtn: document.querySelector("#closePhonePanelBtn"),
+      phonePanelScrim: document.querySelector("#phonePanelScrim"),
+      activeTitle: document.querySelector("#activeTitle"),
+      activeSubtitle: document.querySelector("#activeSubtitle"),
+      totalProfit: document.querySelector("#totalProfit"),
+      totalLoss: document.querySelector("#totalLoss"),
+      netPnl: document.querySelector("#netPnl"),
+      drawdownRemaining: document.querySelector("#drawdownRemaining"),
+      accountStatus: document.querySelector("#accountStatus"),
+      weekdayBestWorst: document.querySelector("#weekdayBestWorst"),
+      weekdayWinrateChart: document.querySelector("#weekdayWinrateChart"),
+      timeframeBestWorst: document.querySelector("#timeframeBestWorst"),
+      timeframeWinrateChart: document.querySelector("#timeframeWinrateChart"),
+      timezoneBestWorst: document.querySelector("#timezoneBestWorst"),
+      timezoneWinrateChart: document.querySelector("#timezoneWinrateChart"),
+      trendBestWorst: document.querySelector("#trendBestWorst"),
+      trendWinrateChart: document.querySelector("#trendWinrateChart"),
+      sideBestWorst: document.querySelector("#sideBestWorst"),
+      sideWinrateChart: document.querySelector("#sideWinrateChart"),
+      orderMediaInput: document.querySelector("#orderMediaInput"),
+      mediaCount: document.querySelector("#mediaCount"),
+      mediaGallery: document.querySelector("#mediaGallery"),
+      mediaLightbox: document.querySelector("#mediaLightbox"),
+      mediaLightboxTitle: document.querySelector("#mediaLightboxTitle"),
+      mediaLightboxBody: document.querySelector("#mediaLightboxBody"),
+      closeMediaLightbox: document.querySelector("#closeMediaLightbox"),
+      noteLightbox: document.querySelector("#noteLightbox"),
+      noteLightboxTitle: document.querySelector("#noteLightboxTitle"),
+      noteLightboxBody: document.querySelector("#noteLightboxBody"),
+      closeNoteLightbox: document.querySelector("#closeNoteLightbox"),
+      mediaContextMenu: document.querySelector("#mediaContextMenu"),
+      payoutContextMenu: document.querySelector("#payoutContextMenu"),
+      drawdownLimit: document.querySelector("#drawdownLimit"),
+      saveLimitBtn: document.querySelector("#saveLimitBtn"),
+      viewBtns: document.querySelectorAll("[data-view]"),
+      themeBtns: document.querySelectorAll("[data-theme]"),
+      journalView: document.querySelector("#journalView"),
+      recordsView: document.querySelector("#recordsView"),
+      payoutsView: document.querySelector("#payoutsView"),
+      winratesView: document.querySelector("#winratesView"),
+      performanceView: document.querySelector("#performanceView"),
+      mediaView: document.querySelector("#mediaView"),
+      perfNetPnl: document.querySelector("#perfNetPnl"),
+      perfTradeCount: document.querySelector("#perfTradeCount"),
+      perfWinRate: document.querySelector("#perfWinRate"),
+      perfWinLossCount: document.querySelector("#perfWinLossCount"),
+      perfWinDonut: document.querySelector("#perfWinDonut"),
+      perfAvgRatio: document.querySelector("#perfAvgRatio"),
+      perfAvgValues: document.querySelector("#perfAvgValues"),
+      perfAvgBar: document.querySelector("#perfAvgBar"),
+      perfAvgWinMini: document.querySelector("#perfAvgWinMini"),
+      perfAvgLossMini: document.querySelector("#perfAvgLossMini"),
+      perfProfitFactor: document.querySelector("#perfProfitFactor"),
+      perfFactorDonut: document.querySelector("#perfFactorDonut"),
+      perfStreak: document.querySelector("#perfStreak"),
+      perfStreakLabel: document.querySelector("#perfStreakLabel"),
+      perfStreakChip: document.querySelector("#perfStreakChip"),
+      cumulativeChart: document.querySelector("#cumulativeChart"),
+      scoreRadar: document.querySelector("#scoreRadar"),
+      scoreValue: document.querySelector("#scoreValue"),
+      scoreMeter: document.querySelector("#scoreMeter"),
+      calendarTitle: document.querySelector("#calendarTitle"),
+      calendarMonthlyStats: document.querySelector("#calendarMonthlyStats"),
+      prevMonthBtn: document.querySelector("#prevMonthBtn"),
+      nextMonthBtn: document.querySelector("#nextMonthBtn"),
+      calendarGrid: document.querySelector("#calendarGrid"),
+      weekSummary: document.querySelector("#weekSummary"),
+      tradeForm: document.querySelector("#tradeForm"),
+      formTitle: document.querySelector("#formTitle"),
+      editingId: document.querySelector("#editingId"),
+      tableWrap: document.querySelector("#tableWrap"),
+      orderCount: document.querySelector("#orderCount"),
+      payoutWrap: document.querySelector("#payoutWrap"),
+      payoutCount: document.querySelector("#payoutCount"),
+      exportBtn: document.querySelector("#exportBtn"),
+      importInput: document.querySelector("#importInput"),
+      exportBackupBtn: document.querySelector("#exportBackupBtn"),
+      importBackupInput: document.querySelector("#importBackupInput"),
+      oneDriveBackupLink: document.querySelector("#oneDriveBackupLink"),
+      saveOneDriveLinkBtn: document.querySelector("#saveOneDriveLinkBtn"),
+      openOneDriveLinkBtn: document.querySelector("#openOneDriveLinkBtn"),
+      loadOneDriveLinkBtn: document.querySelector("#loadOneDriveLinkBtn"),
+      oneDriveLinkStatus: document.querySelector("#oneDriveLinkStatus"),
+      resetBtn: document.querySelector("#resetBtn"),
+      cancelEditBtn: document.querySelector("#cancelEditBtn")
+    };
+
+    function loadState() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (parsed && Array.isArray(parsed.accounts)) {
+          return {
+            ...structuredClone(blankState),
+            ...parsed,
+            archivedAccounts: Array.isArray(parsed.archivedAccounts) ? parsed.archivedAccounts : [],
+            deletedAccounts: Array.isArray(parsed.deletedAccounts) ? parsed.deletedAccounts : []
+          };
+        }
+      } catch (error) {
+        console.warn("Could not load saved journal", error);
+      }
+      return structuredClone(blankState);
+    }
+
+    function saveState() {
+      localStorage.setItem(LOCAL_UPDATED_KEY, new Date().toISOString());
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function setOneDriveLinkStatus(message, type = "") {
+      els.oneDriveLinkStatus.textContent = message;
+      els.oneDriveLinkStatus.className = type;
+    }
+
+    function refreshOneDriveLinkControls() {
+      const link = localStorage.getItem(ONEDRIVE_LINK_KEY) || "";
+      els.oneDriveBackupLink.value = link;
+      setOneDriveLinkStatus(link ? "Backup link saved. Tap Open Link anytime." : `Paste the shared link for ${ONEDRIVE_BACKUP_NAME}.`, link ? "positive" : "");
+    }
+
+    function saveOneDriveBackupLink() {
+      const link = els.oneDriveBackupLink.value.trim();
+      if (!link) {
+        localStorage.removeItem(ONEDRIVE_LINK_KEY);
+        setOneDriveLinkStatus("Backup link removed.", "");
+        return;
+      }
+      try {
+        new URL(link);
+      } catch {
+        setOneDriveLinkStatus("Paste a valid OneDrive link.", "negative");
+        return;
+      }
+      localStorage.setItem(ONEDRIVE_LINK_KEY, link);
+      setOneDriveLinkStatus("Backup link saved. Tap Open Link anytime.", "positive");
+    }
+
+    function openOneDriveBackupLink() {
+      const link = (els.oneDriveBackupLink.value.trim() || localStorage.getItem(ONEDRIVE_LINK_KEY) || "").trim();
+      if (!link) {
+        setOneDriveLinkStatus("Paste and save your OneDrive backup link first.", "negative");
+        return;
+      }
+      localStorage.setItem(ONEDRIVE_LINK_KEY, link);
+      window.open(link, "_blank", "noopener");
+      setOneDriveLinkStatus("Opened your OneDrive backup link.", "positive");
+    }
+
+    function backupLinkDownloadUrl(link) {
+      const url = new URL(link);
+      if (/onedrive\.live\.com|1drv\.ms/i.test(url.hostname) && !url.searchParams.has("download")) {
+        url.searchParams.set("download", "1");
+      }
+      return url.toString();
+    }
+
+    async function loadOneDriveBackupLink() {
+      const link = (els.oneDriveBackupLink.value.trim() || localStorage.getItem(ONEDRIVE_LINK_KEY) || "").trim();
+      if (!link) {
+        setOneDriveLinkStatus("Paste and save your OneDrive backup link first.", "negative");
+        return;
+      }
+      let downloadUrl = "";
+      try {
+        downloadUrl = backupLinkDownloadUrl(link);
+      } catch {
+        setOneDriveLinkStatus("Paste a valid OneDrive link.", "negative");
+        return;
+      }
+
+      localStorage.setItem(ONEDRIVE_LINK_KEY, link);
+      setOneDriveLinkStatus("Loading backup from OneDrive link...");
+      const response = await fetch(downloadUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error("The backup link could not be opened.");
+      const text = await response.text();
+      let backup;
+      try {
+        backup = JSON.parse(text);
+      } catch {
+        throw new Error("This link opened a OneDrive preview page, not the JSON backup. Open the link and download the JSON file manually.");
+      }
+      const imported = await applyBackupObject(backup, { confirmImport: true });
+      if (imported) setOneDriveLinkStatus("Loaded backup from OneDrive link.", "positive");
+    }
+
+    function openPhonePanel() {
+      document.body.classList.add("phone-panel-open");
+    }
+
+    function closePhonePanel() {
+      document.body.classList.remove("phone-panel-open");
+    }
+
+    function setDetailsHeight(details, open) {
+      const content = details.querySelector(".details-content");
+      if (!content) return;
+      details.classList.add("is-animating");
+      content.style.height = open ? "0px" : `${content.scrollHeight}px`;
+      content.style.opacity = open ? "0" : "1";
+      content.style.transform = open ? "translateY(-6px)" : "translateY(0)";
+
+      requestAnimationFrame(() => {
+        if (open) details.open = true;
+        requestAnimationFrame(() => {
+          content.style.height = open ? `${content.scrollHeight}px` : "0px";
+          content.style.opacity = open ? "1" : "0";
+          content.style.transform = open ? "translateY(0)" : "translateY(-6px)";
+        });
+      });
+
+      const finish = (event) => {
+        if (event.propertyName !== "height") return;
+        if (!open) details.open = false;
+        content.style.height = open ? "auto" : "0px";
+        content.style.opacity = "";
+        content.style.transform = "";
+        details.classList.remove("is-animating");
+        content.removeEventListener("transitionend", finish);
+      };
+      content.addEventListener("transitionend", finish);
+    }
+
+    function setupSmoothDropdowns() {
+      document.querySelectorAll(".account-utility details").forEach((details) => {
+        const summary = details.querySelector("summary");
+        const content = details.querySelector(".details-content");
+        if (!summary || !content) return;
+        content.style.height = details.open ? "auto" : "0px";
+        summary.addEventListener("click", (event) => {
+          event.preventDefault();
+          if (details.classList.contains("is-animating")) return;
+          setDetailsHeight(details, !details.open);
+        });
+      });
+    }
+
+    function openMediaDb() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(MEDIA_DB_NAME, 2);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          let store;
+          if (!db.objectStoreNames.contains(MEDIA_STORE_NAME)) {
+            store = db.createObjectStore(MEDIA_STORE_NAME, { keyPath: "id" });
+            store.createIndex("accountId", "accountId", { unique: false });
+          } else {
+            store = request.transaction.objectStore(MEDIA_STORE_NAME);
+          }
+          if (!store.indexNames.contains("orderId")) {
+            store.createIndex("orderId", "orderId", { unique: false });
+          }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function addMediaFiles(accountId, orderId, files) {
+      if (!files.length) return [];
+      const db = await openMediaDb();
+      const savedItems = files.map((file) => ({
+        id: uid(),
+        accountId,
+        orderId,
+        name: file.name,
+        type: file.type,
+        size: file.size,
+        createdAt: new Date().toISOString(),
+        blob: file
+      }));
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+        const store = tx.objectStore(MEDIA_STORE_NAME);
+        savedItems.forEach((item) => store.put(item));
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      return savedItems.map((item) => ({
+        id: item.id,
+        name: item.name,
+        type: item.type,
+        createdAt: item.createdAt
+      }));
+    }
+
+    async function getMediaForAccount(accountId) {
+      const db = await openMediaDb();
+      const items = await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
+        const index = tx.objectStore(MEDIA_STORE_NAME).index("accountId");
+        const request = index.getAll(accountId);
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    }
+
+    async function getMediaById(mediaId) {
+      const db = await openMediaDb();
+      const item = await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
+        const request = tx.objectStore(MEDIA_STORE_NAME).get(mediaId);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return item;
+    }
+
+    async function getMediaForOrder(orderId) {
+      const db = await openMediaDb();
+      const items = await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
+        const index = tx.objectStore(MEDIA_STORE_NAME).index("orderId");
+        const request = index.getAll(orderId);
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    }
+
+    async function deleteMedia(mediaId) {
+      const db = await openMediaDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+        tx.objectStore(MEDIA_STORE_NAME).delete(mediaId);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }
+
+    async function getAllMediaItems() {
+      const db = await openMediaDb();
+      const items = await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, "readonly");
+        const request = tx.objectStore(MEDIA_STORE_NAME).getAll();
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return items;
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const [header, encoded] = String(dataUrl || "").split(",");
+      const mimeMatch = /data:([^;]+);base64/.exec(header || "");
+      const type = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+      const binary = atob(encoded || "");
+      const chunks = [];
+      for (let index = 0; index < binary.length; index += 8192) {
+        const slice = binary.slice(index, index + 8192);
+        const bytes = new Uint8Array(slice.length);
+        for (let byteIndex = 0; byteIndex < slice.length; byteIndex += 1) {
+          bytes[byteIndex] = slice.charCodeAt(byteIndex);
+        }
+        chunks.push(bytes);
+      }
+      return new Blob(chunks, { type });
+    }
+
+    async function replaceAllMediaItems(mediaItems) {
+      const db = await openMediaDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(MEDIA_STORE_NAME, "readwrite");
+        const store = tx.objectStore(MEDIA_STORE_NAME);
+        store.clear();
+        (mediaItems || []).forEach((item) => store.put(item));
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    }
+
+    async function openMediaLightbox(mediaId) {
+      const item = await getMediaById(mediaId);
+      if (!item) return;
+      const url = URL.createObjectURL(item.blob);
+      const isVideo = String(item.type).startsWith("video/");
+      els.mediaLightboxTitle.textContent = item.name;
+      els.mediaLightboxBody.innerHTML = isVideo
+        ? `<video controls autoplay src="${url}"></video>`
+        : `<img alt="${escapeHtml(item.name)}" src="${url}">`;
+      els.mediaLightbox.classList.remove("hidden");
+    }
+
+    function closeMediaLightbox() {
+      els.mediaLightbox.classList.add("hidden");
+      els.mediaLightboxBody.innerHTML = "";
+    }
+
+    function openNoteLightbox(order) {
+      if (!order || !String(order.linkedNote || "").trim()) return;
+      els.noteLightboxTitle.textContent = `${order.tradeDate} - ${order.instrument} - ${order.result}`;
+      els.noteLightboxBody.innerHTML = `<article class="note-lightbox-card">${escapeHtml(order.linkedNote)}</article>`;
+      els.noteLightbox.classList.remove("hidden");
+    }
+
+    function closeNoteLightbox() {
+      els.noteLightbox.classList.add("hidden");
+      els.noteLightboxBody.innerHTML = "";
+    }
+
+    function applyTheme(theme) {
+      const selected = theme === "day" ? "day" : "night";
+      document.body.classList.toggle("day-theme", selected === "day");
+      els.themeBtns.forEach((button) => {
+        button.classList.toggle("active", button.dataset.theme === selected);
+      });
+      localStorage.setItem(THEME_KEY, selected);
+    }
+
+    function uid() {
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function weekdayName(dateText) {
+      if (!dateText) return "";
+      const [year, month, day] = dateText.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleDateString("en-US", { weekday: "long" });
+    }
+
+    function dateFromKey(dateText) {
+      const [year, month, day] = String(dateText || "").split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      return Number.isNaN(date.getTime()) ? new Date() : date;
+    }
+
+    function dateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function monthKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      return `${year}-${month}`;
+    }
+
+    function monthFromKey(key) {
+      const [year, month] = String(key || "").split("-").map(Number);
+      const date = new Date(year, month - 1, 1);
+      return Number.isNaN(date.getTime()) ? new Date() : date;
+    }
+
+    function shiftMonth(key, offset) {
+      const date = monthFromKey(key || monthKey(new Date()));
+      date.setMonth(date.getMonth() + offset);
+      return monthKey(date);
+    }
+
+    function formatPercent(value) {
+      if (!Number.isFinite(value)) return "0%";
+      return `${value.toFixed(value % 1 === 0 ? 0 : 1)}%`;
+    }
+
+    function formatRatio(value) {
+      if (value === Infinity) return "âˆž";
+      if (!Number.isFinite(value)) return "0.00";
+      return value.toFixed(2);
+    }
+
+    function formatShortMoney(value) {
+      const sign = value < 0 ? "-" : "";
+      const absolute = Math.abs(value);
+      if (absolute >= 1000) return `${sign}$${(absolute / 1000).toFixed(absolute >= 10000 ? 0 : 1)}K`;
+      return `${sign}${money.format(absolute)}`;
+    }
+
+    function valueTone(value, hasRecord = true) {
+      if (!hasRecord) return "";
+      const number = Number(value) || 0;
+      if (number > 0) return "positive";
+      return "negative";
+    }
+
+    function pnlTone(value, hasRecord = true) {
+      if (!hasRecord) return "";
+      const number = Number(value) || 0;
+      if (number > 0) return "profit";
+      return "loss";
+    }
+
+    function miniDonutSvg(percent, hasRecord = true) {
+      const radius = 24;
+      const circumference = 2 * Math.PI * radius;
+      const safePercent = Math.max(0, Math.min(100, percent || 0));
+      const winLength = (safePercent / 100) * circumference;
+      const zeroRing = hasRecord && safePercent === 0
+        ? `<circle cx="32" cy="32" r="${radius}" fill="none" stroke="var(--loss)" stroke-width="7"></circle>`
+        : "";
+      return `
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="${radius}" fill="none" stroke="#2a3032" stroke-width="7"></circle>
+          ${zeroRing}
+          ${hasRecord && safePercent > 0 ? `<circle cx="32" cy="32" r="${radius}" fill="none" stroke="var(--profit)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${winLength} ${circumference - winLength}"></circle>` : ""}
+        </svg>
+      `;
+    }
+
+    function activeAccount() {
+      return state.accounts.find((account) => account.id === state.activeAccountId) || state.accounts[0];
+    }
+
+    function clampAmount(value, min, max) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return min;
+      return Math.min(max, Math.max(min, Math.round(number)));
+    }
+
+    function clampMoney(value, min = 0.01, max = 1000000000) {
+      const number = Number(value);
+      if (!Number.isFinite(number)) return min;
+      return Math.min(max, Math.max(min, Math.round(number * 100) / 100));
+    }
+
+    function clampTimespan() {
+      return clampAmount(document.querySelector("#timespanValue").value, 1, Number.MAX_SAFE_INTEGER);
+    }
+
+    function syncTimespanLimit() {
+      const input = document.querySelector("#timespanValue");
+      input.removeAttribute("max");
+      if (input.value && Number(input.value) < 1) input.value = "1";
+    }
+
+    function tradePnl(order) {
+      if (order.result === "Take Profit") return Number(order.takeProfit) || 0;
+      if (order.result === "Stop Loss") return -(Number(order.stopLoss) || 0);
+      if (order.result === "Breakeven") return 0;
+      return 0;
+    }
+
+    function totalPayout(account) {
+      return (account.payouts || []).reduce((sum, payout) => sum + (Number(payout.amount) || 0), 0);
+    }
+
+    function totals(account) {
+      const orderTotals = account.orders.reduce((acc, order) => {
+        const pnl = tradePnl(order);
+        if (pnl > 0) acc.profit += pnl;
+        if (pnl < 0) acc.loss += Math.abs(pnl);
+        acc.net += pnl;
+        return acc;
+      }, { profit: 0, loss: 0, net: 0 });
+      orderTotals.payout = totalPayout(account);
+      orderTotals.net -= orderTotals.payout;
+      return orderTotals;
+    }
+
+    function drawdownBalance(account) {
+      const limit = Number(account.drawdownLimit) || 2000;
+      return account.orders
+        .map((order, index) => ({ order, index }))
+        .sort((a, b) => {
+          const dateSort = (a.order.tradeDate || "").localeCompare(b.order.tradeDate || "");
+          return dateSort || a.index - b.index;
+        })
+        .reduce((remaining, item) => {
+          const pnl = tradePnl(item.order);
+          if (pnl > 0) return Math.min(limit, remaining + pnl);
+          if (pnl < 0) return remaining + pnl;
+          return remaining;
+        }, limit);
+    }
+
+    function accountStatus(account) {
+      const t = totals(account);
+      const remaining = drawdownBalance(account);
+      if (remaining <= 0) {
+        return {
+          label: "Closed",
+          type: "closed",
+          note: "Drawdown is 0 or below."
+        };
+      }
+      if (t.net >= 3000) {
+        return {
+          label: "Profit Goal Hit",
+          type: "goal",
+          note: "Net P/L has reached the $3,000 goal."
+        };
+      }
+      return {
+        label: "Open",
+        type: "open",
+        note: "$3,000 net profit goal is still active."
+      };
+    }
+
+    function render() {
+      if (state.accounts.length === 0) {
+        const starter = {
+          id: uid(),
+          name: "Account 1",
+          drawdownLimit: 2000,
+          notes: "",
+          payouts: [],
+          orders: []
+        };
+        state.accounts.push(starter);
+        state.activeAccountId = starter.id;
+        saveState();
+      }
+
+      [...state.accounts, ...state.archivedAccounts, ...state.deletedAccounts].forEach((account) => {
+        account.payouts = Array.isArray(account.payouts) ? account.payouts : [];
+        account.payouts.forEach((payout) => {
+          payout.id = payout.id || uid();
+          payout.date = payout.date || today();
+          payout.amount = clampAmount(payout.amount || 0, 0, 1000000000);
+          payout.note = payout.note || "";
+          payout.createdAt = payout.createdAt || new Date().toISOString();
+        });
+        account.orders.forEach((order) => {
+          order.result = normalizeResult(order.result);
+          order.orderSide = order.orderSide === "Sell" ? "Sell" : "Buy";
+          order.takeProfit = clampMoney(order.takeProfit || 100);
+          order.stopLoss = clampMoney(order.stopLoss || 100);
+          order.unit = clampAmount(order.unit || 1, 1, 1000000);
+          order.timeZone = normalizeTimeZone(order.timeZone);
+          order.entryDay = weekdayName(order.tradeDate);
+        });
+        account.notes = account.notes || "";
+      });
+
+      const account = activeAccount();
+      if (account && state.activeAccountId !== account.id) {
+        state.activeAccountId = account.id;
+        saveState();
+      }
+
+      renderAccounts(account);
+      renderAccountUtilities();
+      renderDashboard(account);
+      renderTable(account);
+      renderPayouts(account);
+      renderPerformance(account);
+      renderMediaGallery(account);
+    }
+
+    function renderAccounts(active) {
+      els.accountList.innerHTML = state.accounts.map((account) => {
+        const t = totals(account);
+        const status = accountStatus(account);
+        const activeClass = active && active.id === account.id ? " active" : "";
+        return `
+          <div class="account-row">
+            <button class="account-tab${activeClass}" type="button" data-account-id="${account.id}">
+              <strong>${escapeHtml(account.name)}</strong>
+              <span class="${valueTone(t.net, account.orders.length > 0)}">${money.format(t.net)} net | ${account.orders.length} orders</span>
+              <span class="status-badge ${status.type}">${escapeHtml(status.label)}</span>
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderUtilityList(accounts, emptyText, actions) {
+      if (accounts.length === 0) return `<div class="empty">${emptyText}</div>`;
+      return accounts.map((account) => {
+        const t = totals(account);
+        return `
+          <div class="utility-account">
+            <strong>${escapeHtml(account.name)}</strong>
+            <span class="${valueTone(t.net, account.orders.length > 0)}">${money.format(t.net)} net | ${account.orders.length} orders</span>
+            <div class="utility-actions">
+              ${actions.map((action) => `<button class="mini-btn ${action.danger ? "danger" : ""}" type="button" data-${action.data}="${account.id}">${action.label}</button>`).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAccountUtilities() {
+      els.archivedAccountList.innerHTML = renderUtilityList(state.archivedAccounts, "No archived accounts.", [
+        { label: "Restore", data: "restore-archived-account-id" },
+        { label: "Recycle", data: "delete-archived-account-id", danger: true }
+      ]);
+      els.recycleAccountList.innerHTML = renderUtilityList(state.deletedAccounts, "Recycle bin is empty.", [
+        { label: "Restore", data: "restore-deleted-account-id" },
+        { label: "Delete Forever", data: "purge-account-id", danger: true }
+      ]);
+    }
+
+    function renderDashboard(account) {
+      const t = totals(account);
+      const limit = Number(account.drawdownLimit) || 2000;
+      const remaining = drawdownBalance(account);
+      const status = accountStatus(account);
+
+      els.activeTitle.textContent = account.name;
+      els.activeSubtitle.textContent = `${account.orders.length} recorded order${account.orders.length === 1 ? "" : "s"} for this trading account.`;
+      els.totalProfit.textContent = money.format(t.profit);
+      els.totalLoss.textContent = money.format(t.loss);
+      els.netPnl.textContent = money.format(t.net);
+      els.netPnl.className = `clickable-metric ${valueTone(t.net, account.orders.length > 0)}`.trim();
+      els.drawdownRemaining.textContent = money.format(remaining);
+      els.drawdownRemaining.className = valueTone(remaining);
+      els.accountStatus.textContent = status.label;
+      els.accountStatus.className = `status-badge ${status.type}`;
+      els.drawdownLimit.value = limit;
+      els.orderCount.textContent = `${account.orders.length} order${account.orders.length === 1 ? "" : "s"}`;
+    }
+
+    function renderWeekdayWinrates(orders) {
+      const weekdayOrder = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+      const stats = weekdayOrder.map((day) => ({ day, wins: 0, losses: 0, breakeven: 0, trades: 0, winRate: 0 }));
+      orders.forEach((order) => {
+        const pnl = tradePnl(order);
+        const dayName = order.entryDay || weekdayName(order.tradeDate);
+        const item = stats.find((entry) => entry.day === dayName);
+        if (!item) return;
+        if (pnl > 0) item.wins += 1;
+        if (pnl < 0) item.losses += 1;
+        if (pnl === 0) item.breakeven += 1;
+        item.trades += 1;
+      });
+      stats.forEach((item) => {
+        const closed = item.wins + item.losses;
+        item.winRate = closed ? (item.wins / closed) * 100 : 0;
+      });
+
+      const activeDays = stats.filter((item) => item.wins + item.losses > 0);
+      if (activeDays.length === 0) {
+        els.weekdayBestWorst.textContent = "No closed trades yet.";
+      } else {
+        const best = activeDays.reduce((top, item) => item.winRate > top.winRate ? item : top, activeDays[0]);
+        const worst = activeDays.reduce((low, item) => item.winRate < low.winRate ? item : low, activeDays[0]);
+        els.weekdayBestWorst.textContent = `Highest: ${best.day} ${formatPercent(best.winRate)} | Lowest: ${worst.day} ${formatPercent(worst.winRate)}`;
+      }
+
+      els.weekdayWinrateChart.innerHTML = stats.map((item) => {
+        return winrateCard(item, item.day, item.day.slice(0, 3));
+      }).join("");
+    }
+
+    function renderTimeframeWinrates(orders) {
+      const timeframeOrder = ["5 min", "15 mins", "30 mins", "1H", "2H", "3H", "4H"];
+      const stats = timeframeOrder.map((timeframe) => ({ timeframe, wins: 0, losses: 0, breakeven: 0, trades: 0, winRate: 0 }));
+      orders.forEach((order) => {
+        const pnl = tradePnl(order);
+        const timeframe = order.timeframe || "5 min";
+        const item = stats.find((entry) => entry.timeframe === timeframe);
+        if (!item) return;
+        if (pnl > 0) item.wins += 1;
+        if (pnl < 0) item.losses += 1;
+        if (pnl === 0) item.breakeven += 1;
+        item.trades += 1;
+      });
+      stats.forEach((item) => {
+        const closed = item.wins + item.losses;
+        item.winRate = closed ? (item.wins / closed) * 100 : 0;
+      });
+
+      const activeTimeframes = stats.filter((item) => item.wins + item.losses > 0);
+      if (activeTimeframes.length === 0) {
+        els.timeframeBestWorst.textContent = "No closed trades yet.";
+      } else {
+        const best = activeTimeframes.reduce((top, item) => item.winRate > top.winRate ? item : top, activeTimeframes[0]);
+        const worst = activeTimeframes.reduce((low, item) => item.winRate < low.winRate ? item : low, activeTimeframes[0]);
+        els.timeframeBestWorst.textContent = `Highest: ${best.timeframe} ${formatPercent(best.winRate)} | Lowest: ${worst.timeframe} ${formatPercent(worst.winRate)}`;
+      }
+
+      els.timeframeWinrateChart.innerHTML = stats.map((item) => winrateCard(item, item.timeframe, item.timeframe)).join("");
+    }
+
+    function renderTimezoneWinrates(orders) {
+      const timezoneOrder = ["Sydney", "Asia", "London", "New York"];
+      const stats = timezoneOrder.map((timeZone) => ({ timeZone, wins: 0, losses: 0, breakeven: 0, trades: 0, winRate: 0 }));
+      orders.forEach((order) => {
+        const pnl = tradePnl(order);
+        const timeZone = order.timeZone || "New York";
+        const item = stats.find((entry) => entry.timeZone === timeZone);
+        if (!item) return;
+        if (pnl > 0) item.wins += 1;
+        if (pnl < 0) item.losses += 1;
+        if (pnl === 0) item.breakeven += 1;
+        item.trades += 1;
+      });
+      stats.forEach((item) => {
+        const closed = item.wins + item.losses;
+        item.winRate = closed ? (item.wins / closed) * 100 : 0;
+      });
+
+      const activeTimezones = stats.filter((item) => item.wins + item.losses > 0);
+      if (activeTimezones.length === 0) {
+        els.timezoneBestWorst.textContent = "No closed trades yet.";
+      } else {
+        const best = activeTimezones.reduce((top, item) => item.winRate > top.winRate ? item : top, activeTimezones[0]);
+        const worst = activeTimezones.reduce((low, item) => item.winRate < low.winRate ? item : low, activeTimezones[0]);
+        els.timezoneBestWorst.textContent = `Highest: ${best.timeZone} ${formatPercent(best.winRate)} | Lowest: ${worst.timeZone} ${formatPercent(worst.winRate)}`;
+      }
+
+      els.timezoneWinrateChart.innerHTML = stats.map((item) => winrateCard(item, item.timeZone, item.timeZone)).join("");
+    }
+
+    function renderTrendWinrates(orders) {
+      const stats = [
+        { trend: "Bullish", label: "Bullish", wins: 0, losses: 0, breakeven: 0, trades: 0, winRate: 0 },
+        { trend: "Bearish", label: "Bearish", wins: 0, losses: 0, breakeven: 0, trades: 0, winRate: 0 }
+      ];
+
+      orders.forEach((order) => {
+        const pnl = tradePnl(order);
+        const trend = order.lastDayTrend || order.lastWeekTrend || "Bullish";
+        const item = stats.find((entry) => entry.trend === trend);
+        if (!item) return;
+        if (pnl > 0) item.wins += 1;
+        if (pnl < 0) item.losses += 1;
+        if (pnl === 0) item.breakeven += 1;
+        item.trades += 1;
+      });
+
+      stats.forEach((item) => {
+        const closed = item.wins + item.losses;
+        item.winRate = closed ? (item.wins / closed) * 100 : 0;
+      });
+
+      const activeTrends = stats.filter((item) => item.wins + item.losses > 0);
+      if (activeTrends.length === 0) {
+        els.trendBestWorst.textContent = "No closed trades yet.";
+      } else {
+        const best = activeTrends.reduce((top, item) => item.winRate > top.winRate ? item : top, activeTrends[0]);
+        const worst = activeTrends.reduce((low, item) => item.winRate < low.winRate ? item : low, activeTrends[0]);
+        els.trendBestWorst.textContent = `Highest: ${best.label} ${formatPercent(best.winRate)} | Lowest: ${worst.label} ${formatPercent(worst.winRate)}`;
+      }
+
+      els.trendWinrateChart.innerHTML = stats.map((item) => winrateCard(item, item.label, item.label)).join("");
+    }
+
+    function renderSideWinrates(orders) {
+      const stats = [
+        { side: "Buy", label: "Buy", wins: 0, losses: 0, breakeven: 0, trades: 0, winRate: 0 },
+        { side: "Sell", label: "Sell", wins: 0, losses: 0, breakeven: 0, trades: 0, winRate: 0 }
+      ];
+
+      orders.forEach((order) => {
+        const pnl = tradePnl(order);
+        const side = order.orderSide === "Sell" ? "Sell" : "Buy";
+        const item = stats.find((entry) => entry.side === side);
+        if (!item) return;
+        if (pnl > 0) item.wins += 1;
+        if (pnl < 0) item.losses += 1;
+        if (pnl === 0) item.breakeven += 1;
+        item.trades += 1;
+      });
+
+      stats.forEach((item) => {
+        const closed = item.wins + item.losses;
+        item.winRate = closed ? (item.wins / closed) * 100 : 0;
+      });
+
+      const activeSides = stats.filter((item) => item.wins + item.losses > 0);
+      if (activeSides.length === 0) {
+        els.sideBestWorst.textContent = "No closed trades yet.";
+      } else {
+        const best = activeSides.reduce((top, item) => item.winRate > top.winRate ? item : top, activeSides[0]);
+        const worst = activeSides.reduce((low, item) => item.winRate < low.winRate ? item : low, activeSides[0]);
+        els.sideBestWorst.textContent = `Highest: ${best.label} ${formatPercent(best.winRate)} | Lowest: ${worst.label} ${formatPercent(worst.winRate)}`;
+      }
+
+      els.sideWinrateChart.innerHTML = stats.map((item) => winrateCard(item, item.label, item.label)).join("");
+    }
+
+    function winrateCard(item, title, label) {
+      const closed = item.wins + item.losses;
+      const winShare = closed ? Math.max(0, Math.min(100, item.winRate)) : 0;
+      const trackClass = closed && item.winRate === 0 ? " zero-record" : "";
+      return `
+        <div class="weekday-card">
+          <div class="weekday-linear" title="${escapeHtml(title)} ${formatPercent(item.winRate)}">
+            <div class="weekday-linear-top">
+              <span>${escapeHtml(label)}</span>
+              <span class="${valueTone(item.winRate, closed > 0)}">${closed ? formatPercent(item.winRate) : "-"}</span>
+            </div>
+            <div class="weekday-linear-track${trackClass}" style="--win-share: ${winShare}%;" aria-label="${escapeHtml(title)} win rate">
+              <span></span><span></span>
+            </div>
+          </div>
+          <div class="weekday-info">
+            <span>${item.trades} trade${item.trades === 1 ? "" : "s"}</span>
+            <span>${item.wins}W / ${item.losses}L</span>
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderMediaGallery(account) {
+      if (!account) return;
+      try {
+        const items = await getMediaForAccount(account.id);
+        els.mediaCount.textContent = `${items.length} file${items.length === 1 ? "" : "s"}`;
+        if (items.length === 0) {
+          els.mediaGallery.innerHTML = `<div class="empty">No uploaded media for this account yet.</div>`;
+          return;
+        }
+        const groups = items.reduce((acc, item) => {
+          const month = new Date(item.createdAt).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+          if (!acc[month]) acc[month] = [];
+          acc[month].push(item);
+          return acc;
+        }, {});
+        els.mediaGallery.innerHTML = Object.entries(groups).map(([month, monthItems]) => `
+          <section class="media-month">
+            <h4>${escapeHtml(month)} Â· ${monthItems.length} file${monthItems.length === 1 ? "" : "s"}</h4>
+            <div class="media-album-grid">
+              ${monthItems.map((item) => {
+                const url = URL.createObjectURL(item.blob);
+                const isVideo = String(item.type).startsWith("video/");
+                const order = account.orders.find((entry) => entry.id === item.orderId);
+                const orderLabel = order
+                  ? `${order.tradeDate} - ${order.instrument} - ${order.result}`
+                  : "Account media";
+                const preview = isVideo
+                  ? `<video class="media-preview" muted preload="metadata" src="${url}" data-open-media-id="${item.id}"></video>`
+                  : `<img class="media-preview" alt="${escapeHtml(item.name)}" src="${url}" data-open-media-id="${item.id}">`;
+                return `
+                  <div class="media-item" data-media-card-id="${item.id}">
+                    ${preview}
+                    <div class="media-meta">
+                      <span>${escapeHtml(orderLabel)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `).join("");
+      } catch (error) {
+        els.mediaGallery.innerHTML = `<div class="empty">Media library could not be loaded.</div>`;
+        console.error(error);
+      }
+    }
+
+    function performanceStats(account) {
+      const closed = account.orders.filter((order) => order.result !== "Breakeven");
+      const wins = closed.filter((order) => tradePnl(order) > 0);
+      const losses = closed.filter((order) => tradePnl(order) < 0);
+      const t = totals(account);
+      const avgWin = wins.length ? t.profit / wins.length : 0;
+      const avgLoss = losses.length ? t.loss / losses.length : 0;
+      const winRate = closed.length ? (wins.length / closed.length) * 100 : 0;
+      const avgRatio = avgLoss ? avgWin / avgLoss : avgWin ? Infinity : 0;
+      const profitFactor = t.loss ? t.profit / t.loss : t.profit ? Infinity : 0;
+      const ordered = account.orders
+        .map((order, index) => ({ order, index }))
+        .filter((item) => item.order.result !== "Breakeven")
+        .sort((a, b) => {
+          const dateSort = (b.order.tradeDate || "").localeCompare(a.order.tradeDate || "");
+          return dateSort || b.index - a.index;
+        });
+      const streakResult = ordered[0]?.order.result || "";
+      const streak = ordered.reduce((count, item) => {
+        if (!streakResult || count.done) return count;
+        if (item.order.result !== streakResult) return { ...count, done: true };
+        return { value: count.value + 1, done: false };
+      }, { value: 0, done: false }).value;
+
+      return { ...t, closed, wins, losses, avgWin, avgLoss, winRate, avgRatio, profitFactor, streak, streakResult };
+    }
+
+    function dailyStats(account) {
+      const days = new Map();
+      account.orders.forEach((order) => {
+        const key = order.tradeDate || today();
+        if (!days.has(key)) days.set(key, { date: key, pnl: 0, trades: 0, wins: 0, losses: 0 });
+        const day = days.get(key);
+        const pnl = tradePnl(order);
+        day.pnl += pnl;
+        day.trades += 1;
+        if (pnl > 0) day.wins += 1;
+        if (pnl < 0) day.losses += 1;
+      });
+      return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function maxDrawdownFromDays(days) {
+      let running = 0;
+      let peak = 0;
+      let maxDrawdown = 0;
+      days.forEach((day) => {
+        running += day.pnl;
+        peak = Math.max(peak, running);
+        maxDrawdown = Math.max(maxDrawdown, peak - running);
+      });
+      return maxDrawdown;
+    }
+
+    function consistencyScore(days) {
+      if (days.length === 0) return 0;
+      const active = days.filter((day) => day.trades > 0);
+      if (active.length === 0) return 0;
+      const winningDays = active.filter((day) => day.pnl > 0).length;
+      return (winningDays / active.length) * 100;
+    }
+
+    function scoreMetrics(account, stats, days) {
+      const limit = Number(account.drawdownLimit) || 2000;
+      const maxDrawdown = maxDrawdownFromDays(days);
+      const recoveryFactor = maxDrawdown ? Math.max(0, stats.net) / maxDrawdown : stats.net > 0 ? 5 : 0;
+      const avgRatioScore = Math.min(100, (Number.isFinite(stats.avgRatio) ? stats.avgRatio : 5) * 25);
+      const profitFactorScore = Math.min(100, (Number.isFinite(stats.profitFactor) ? stats.profitFactor : 5) * 25);
+      const recoveryScore = Math.min(100, recoveryFactor * 25);
+      const maxDrawdownScore = maxDrawdown ? Math.max(0, 100 - (maxDrawdown / limit) * 100) : 100;
+      const values = [
+        { label: "Win %", value: stats.winRate },
+        { label: "Profit factor", value: profitFactorScore },
+        { label: "Avg win/loss", value: avgRatioScore },
+        { label: "Recovery factor", value: recoveryScore },
+        { label: "Max drawdown", value: maxDrawdownScore },
+        { label: "Consistency", value: consistencyScore(days) }
+      ];
+      const score = values.reduce((sum, item) => sum + item.value, 0) / values.length;
+      return { values, score };
+    }
+
+    function latestPerformanceMonth(account) {
+      const days = dailyStats(account);
+      return days.length ? monthKey(dateFromKey(days[days.length - 1].date)) : monthKey(new Date());
+    }
+
+    function ordersForMonth(account, key) {
+      const selectedMonth = monthFromKey(key);
+      return account.orders.filter((order) => {
+        const date = dateFromKey(order.tradeDate || today());
+        return date.getFullYear() === selectedMonth.getFullYear() && date.getMonth() === selectedMonth.getMonth();
+      });
+    }
+
+    function winRateSummary(orders) {
+      const closed = orders.filter((order) => order.result !== "Breakeven");
+      const wins = closed.filter((order) => tradePnl(order) > 0);
+      const losses = closed.filter((order) => tradePnl(order) < 0);
+      const winRate = closed.length ? (wins.length / closed.length) * 100 : 0;
+      return { wins, losses, winRate };
+    }
+
+    function renderPerformance(account) {
+      const stats = performanceStats(account);
+      const days = dailyStats(account);
+      if (!selectedPerformanceMonth) selectedPerformanceMonth = latestPerformanceMonth(account);
+      const monthOrders = ordersForMonth(account, selectedPerformanceMonth);
+      const monthSummary = winRateSummary(monthOrders);
+
+      els.perfNetPnl.textContent = money.format(stats.net);
+      els.perfNetPnl.className = valueTone(stats.net, account.orders.length > 0);
+      els.perfTradeCount.textContent = `${account.orders.length} total order${account.orders.length === 1 ? "" : "s"}`;
+      els.perfWinRate.textContent = formatPercent(monthSummary.winRate);
+      els.perfWinRate.className = valueTone(monthSummary.winRate, monthSummary.wins.length + monthSummary.losses.length > 0);
+      els.perfWinLossCount.textContent = `Selected month: ${monthSummary.wins.length} wins | ${monthSummary.losses.length} losses`;
+      els.perfWinDonut.innerHTML = miniDonutSvg(monthSummary.winRate, monthSummary.wins.length + monthSummary.losses.length > 0);
+      els.perfAvgRatio.textContent = formatRatio(stats.avgRatio);
+      els.perfAvgRatio.className = valueTone(stats.avgRatio, stats.closed.length > 0);
+      els.perfAvgValues.textContent = `${money.format(stats.avgWin)} avg win | ${money.format(stats.avgLoss)} avg loss`;
+      const avgTotal = stats.avgWin + stats.avgLoss;
+      const avgWinShare = avgTotal ? (stats.avgWin / avgTotal) * 100 : 50;
+      els.perfAvgBar.innerHTML = miniDonutSvg(avgWinShare, stats.wins.length + stats.losses.length > 0);
+      els.perfAvgWinMini.textContent = money.format(stats.avgWin);
+      els.perfAvgWinMini.className = valueTone(stats.avgWin, stats.wins.length > 0);
+      els.perfAvgLossMini.textContent = `-${money.format(stats.avgLoss)}`;
+      els.perfAvgLossMini.className = valueTone(-stats.avgLoss, stats.losses.length > 0);
+      els.perfProfitFactor.textContent = formatRatio(stats.profitFactor);
+      els.perfProfitFactor.className = valueTone(stats.profitFactor, stats.closed.length > 0);
+      const factorPercent = stats.profitFactor === Infinity ? 100 : Math.min(100, (stats.profitFactor / 5) * 100);
+      els.perfFactorDonut.innerHTML = miniDonutSvg(factorPercent, stats.wins.length + stats.losses.length > 0);
+      els.perfStreak.textContent = stats.streak;
+      els.perfStreak.className = stats.streakResult === "Stop Loss" ? "negative" : stats.streakResult === "Take Profit" ? "positive" : "";
+      els.perfStreakLabel.textContent = stats.streakResult ? stats.streakResult : "No closed streak";
+      els.perfStreakChip.textContent = stats.streak;
+      els.perfStreakChip.className = `streak-chip ${stats.streakResult === "Stop Loss" ? "negative" : stats.streakResult === "Take Profit" ? "positive" : ""}`.trim();
+
+      renderWeekdayWinrates(account.orders);
+      renderTimeframeWinrates(account.orders);
+      renderTimezoneWinrates(account.orders);
+      renderTrendWinrates(account.orders);
+      renderSideWinrates(account.orders);
+      renderCumulativeChart(days);
+      renderScoreRadar(account, stats, days);
+      renderCalendar(days);
+    }
+
+    function renderScoreRadar(account, stats, days) {
+      const metrics = scoreMetrics(account, stats, days);
+      const hasRecords = account.orders.length > 0;
+      const scoreTone = valueTone(metrics.score, hasRecords);
+      const radarColor = !hasRecords ? "#66727f" : metrics.score > 0 ? "var(--profit)" : "var(--loss)";
+      const radarFill = !hasRecords ? "rgba(102, 114, 127, 0.18)" : metrics.score > 0 ? "rgba(88, 197, 143, 0.32)" : "rgba(239, 116, 108, 0.32)";
+      const width = 420;
+      const height = 310;
+      const cx = width / 2;
+      const cy = 136;
+      const radius = 92;
+      const axes = metrics.values.length;
+      const pointFor = (index, value) => {
+        const angle = -Math.PI / 2 + (index * Math.PI * 2) / axes;
+        const scaled = (value / 100) * radius;
+        return {
+          x: cx + Math.cos(angle) * scaled,
+          y: cy + Math.sin(angle) * scaled
+        };
+      };
+      const ring = (level) => metrics.values.map((_, index) => {
+        const p = pointFor(index, level);
+        return `${p.x},${p.y}`;
+      }).join(" ");
+      const polygon = metrics.values.map((item, index) => {
+        const p = pointFor(index, item.value);
+        return `${p.x},${p.y}`;
+      }).join(" ");
+      const axisLines = metrics.values.map((item, index) => {
+        const end = pointFor(index, 100);
+        const labelPoint = pointFor(index, 122);
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${end.x}" y2="${end.y}" stroke="#31383b"/>
+          <text x="${labelPoint.x}" y="${labelPoint.y}" fill="#aab4ba" font-size="12" text-anchor="middle" dominant-baseline="middle">${escapeHtml(item.label)}</text>
+        `;
+      }).join("");
+      const dots = metrics.values.map((item, index) => {
+        const p = pointFor(index, item.value);
+        return `<circle cx="${p.x}" cy="${p.y}" r="4" fill="${radarColor}" stroke="${radarColor}" stroke-width="1.5"/>`;
+      }).join("");
+      const rings = [20, 40, 60, 80, 100].map((level) => `<polygon points="${ring(level)}" fill="none" stroke="#31383b"/>`).join("");
+
+      els.scoreRadar.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Trading score radar chart">
+          <polygon points="${ring(100)}" fill="#111516" stroke="#31383b"/>
+          ${rings}
+          ${axisLines}
+          <polygon points="${polygon}" fill="${radarFill}" stroke="${radarColor}" stroke-width="3"/>
+          ${dots}
+        </svg>
+      `;
+      els.scoreValue.textContent = metrics.score.toFixed(2);
+      els.scoreValue.className = scoreTone;
+      els.scoreMeter.className = `score-meter ${scoreTone}`.trim();
+      els.scoreMeter.style.setProperty("--score-left", `${Math.max(0, Math.min(100, metrics.score))}%`);
+    }
+
+    function renderCumulativeChart(days) {
+      if (days.length === 0) {
+        els.cumulativeChart.innerHTML = `<div class="chart-empty">No performance data yet.</div>`;
+        return;
+      }
+
+      let running = 0;
+      const cumulative = days.map((day) => {
+        running += day.pnl;
+        return { ...day, cumulative: running };
+      });
+      const width = 640;
+      const height = 260;
+      const pad = 34;
+      const values = cumulative.map((day) => day.cumulative);
+      let min = Math.min(0, ...values);
+      let max = Math.max(0, ...values);
+      if (min === max) {
+        min -= 100;
+        max += 100;
+      }
+      const x = (index) => pad + (index * (width - pad * 2)) / Math.max(1, cumulative.length - 1);
+      const y = (value) => height - pad - ((value - min) * (height - pad * 2)) / (max - min);
+      const zeroY = y(0);
+      const points = cumulative.map((day, index) => `${x(index)},${y(day.cumulative)}`).join(" ");
+      const area = `${pad},${zeroY} ${points} ${x(cumulative.length - 1)},${zeroY}`;
+      const finalValue = cumulative[cumulative.length - 1].cumulative;
+      const chartColor = finalValue > 0 ? "var(--profit)" : "var(--loss)";
+      const chartOpacity = "0.62";
+      const grid = [0, 0.25, 0.5, 0.75, 1].map((tick) => {
+        const gy = pad + tick * (height - pad * 2);
+        const value = max - tick * (max - min);
+        return `<line x1="${pad}" y1="${gy}" x2="${width - pad}" y2="${gy}" stroke="#2a3032"/><text x="6" y="${gy + 4}" fill="#87939a" font-size="11">${formatShortMoney(value)}</text>`;
+      }).join("");
+
+      els.cumulativeChart.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Daily cumulative profit and loss chart">
+          <defs>
+            <linearGradient id="pnlFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${chartColor}" stop-opacity="${chartOpacity}"/>
+              <stop offset="100%" stop-color="${chartColor}" stop-opacity="0.06"/>
+            </linearGradient>
+          </defs>
+          ${grid}
+          <line x1="${pad}" y1="${zeroY}" x2="${width - pad}" y2="${zeroY}" stroke="#66727f"/>
+          <polygon points="${area}" fill="url(#pnlFill)"/>
+          <polyline points="${points}" fill="none" stroke="${chartColor}" stroke-width="3"/>
+          <text x="${pad}" y="${height - 8}" fill="#aab4ba" font-size="12">${escapeHtml(cumulative[0].date)}</text>
+          <text x="${width - pad}" y="${height - 8}" fill="#aab4ba" font-size="12" text-anchor="end">${escapeHtml(cumulative[cumulative.length - 1].date)}</text>
+        </svg>
+      `;
+    }
+
+    function renderCalendar(days) {
+      const dayMap = new Map(days.map((day) => [day.date, day]));
+      const latest = days.length ? dateFromKey(days[days.length - 1].date) : new Date();
+      if (!selectedPerformanceMonth) selectedPerformanceMonth = monthKey(latest);
+      const selectedMonth = monthFromKey(selectedPerformanceMonth);
+      const month = selectedMonth.getMonth();
+      const year = selectedMonth.getFullYear();
+      const first = new Date(year, month, 1);
+      const last = new Date(year, month + 1, 0);
+      const monthDays = last.getDate();
+      const monthName = selectedMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      const monthStats = days.filter((day) => {
+        const date = dateFromKey(day.date);
+        return date.getFullYear() === year && date.getMonth() === month;
+      });
+      const monthPnl = monthStats.reduce((sum, day) => sum + day.pnl, 0);
+      const activeDays = monthStats.filter((day) => day.trades > 0).length;
+      els.calendarTitle.textContent = monthName;
+      els.calendarMonthlyStats.textContent = `${formatShortMoney(monthPnl)} | ${activeDays} days`;
+      els.calendarMonthlyStats.className = valueTone(monthPnl, activeDays > 0);
+
+      const heads = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => `<div class="calendar-head">${day}</div>`);
+      const cells = [];
+      for (let i = 0; i < first.getDay(); i += 1) {
+        cells.push(`<div class="calendar-day muted"></div>`);
+      }
+      for (let dayNumber = 1; dayNumber <= monthDays; dayNumber += 1) {
+        const key = dateKey(new Date(year, month, dayNumber));
+        const day = dayMap.get(key);
+        const className = pnlTone(day?.pnl, Boolean(day && day.trades > 0));
+        const winRate = day && day.trades ? formatPercent((day.wins / day.trades) * 100) : "";
+        cells.push(`
+          <div class="calendar-day ${className}">
+            <span class="day-num">${dayNumber}</span>
+            ${day ? `<strong class="day-pnl">${formatShortMoney(day.pnl)}</strong><span class="day-meta">${day.trades} trade${day.trades === 1 ? "" : "s"}<br>${winRate}</span>` : ""}
+          </div>
+        `);
+      }
+      while ((heads.length + cells.length) % 7 !== 0) {
+        cells.push(`<div class="calendar-day muted"></div>`);
+      }
+      els.calendarGrid.innerHTML = [...heads, ...cells].join("");
+      renderWeekSummary(cells, monthStats, year, month);
+    }
+
+    function renderWeekSummary(cells, monthStats, year, month) {
+      const weeks = Array.from({ length: 6 }, (_, index) => ({ label: `Week ${index + 1}`, pnl: 0, days: 0 }));
+      monthStats.forEach((day) => {
+        const date = dateFromKey(day.date);
+        const weekIndex = Math.floor((date.getDate() + new Date(year, month, 1).getDay() - 1) / 7);
+        if (!weeks[weekIndex]) return;
+        weeks[weekIndex].pnl += day.pnl;
+        weeks[weekIndex].days += 1;
+      });
+      els.weekSummary.innerHTML = weeks.map((week) => `
+        <div class="week-card">
+          <span>${week.label}</span>
+          <strong class="${valueTone(week.pnl, week.days > 0)}">${formatShortMoney(week.pnl)}</strong>
+          <small>${week.days} active day${week.days === 1 ? "" : "s"}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderTable(account) {
+      if (account.orders.length === 0) {
+        els.tableWrap.innerHTML = `<div class="empty">No orders yet. Add your first checklist entry on the left.</div>`;
+        return;
+      }
+
+      const rows = [...account.orders]
+        .sort((a, b) => (b.tradeDate || "").localeCompare(a.tradeDate || ""))
+        .map((order) => {
+          const pnl = tradePnl(order);
+          const pillClass = pnlTone(pnl, true);
+          const displayPnl = pnl === 0 ? "$0" : money.format(Math.abs(pnl));
+          const mediaCount = Number(order.mediaCount) || 0;
+          const mediaCell = Array.isArray(order.mediaItems) && order.mediaItems.length
+            ? `<button class="media-link" type="button" data-jump-media-id="${order.mediaItems[0].id}">${order.mediaItems.length} file${order.mediaItems.length === 1 ? "" : "s"}</button>`
+            : mediaCount ? `<button class="media-link" type="button" data-jump-order-media-id="${order.id}">${mediaCount} file${mediaCount === 1 ? "" : "s"}</button>` : "-";
+          const linkedNoteCell = String(order.linkedNote || "").trim()
+            ? `<button class="media-link" type="button" data-linked-note-id="${order.id}">Open note</button>`
+            : "-";
+          return `
+            <tr>
+              <td>${escapeHtml(order.tradeDate)}</td>
+              <td>${escapeHtml(order.entryDay || weekdayName(order.tradeDate))}</td>
+              <td><strong>${escapeHtml(order.instrument)}</strong></td>
+              <td><span class="pill ${order.orderSide === "Sell" ? "negative" : "positive"}">${escapeHtml(order.orderSide || "Buy")}</span></td>
+              <td>${escapeHtml(order.unit || 1)}</td>
+              <td>${escapeHtml(order.timeframe || "5 min")}</td>
+              <td>${escapeHtml(order.timespanValue || 1)} ${escapeHtml(order.timespanUnit || "Minutes")}</td>
+              <td>${escapeHtml(order.timeZone || "New York")}</td>
+              <td>${escapeHtml(order.lastWeekTrend)}</td>
+              <td>${escapeHtml(order.lastDayTrend)}</td>
+              <td>${escapeHtml(order.orderLimit)}</td>
+              <td>TP ${money.format(order.takeProfit)}<br>SL ${money.format(order.stopLoss)}</td>
+              <td><span class="pill ${pillClass}">${escapeHtml(order.result)}</span><br>${displayPnl}</td>
+              <td>${mediaCell}</td>
+              <td>${linkedNoteCell}</td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-btn" type="button" title="Edit order" data-edit-id="${order.id}">E</button>
+                  <button class="icon-btn delete" type="button" title="Delete order" data-delete-id="${order.id}">X</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+      els.tableWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Day</th>
+              <th>Instrument</th>
+              <th>Buy / Sell</th>
+              <th>Unit</th>
+              <th>Timeframe</th>
+              <th>Timespan</th>
+              <th>Time Zone</th>
+              <th>Last Week</th>
+              <th>Last Day</th>
+              <th>Limit</th>
+              <th>Target / Stop</th>
+              <th>Result</th>
+              <th>Media</th>
+              <th>Linked Note</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderPayouts(account) {
+      const payouts = [...(account.payouts || [])].sort((a, b) => {
+        const dateSort = (b.date || "").localeCompare(a.date || "");
+        return dateSort || (b.createdAt || "").localeCompare(a.createdAt || "");
+      });
+      const payoutTotal = totalPayout(account);
+      els.payoutCount.textContent = `${payouts.length} payout${payouts.length === 1 ? "" : "s"} | ${money.format(payoutTotal)}`;
+      els.payoutCount.className = valueTone(-payoutTotal, payouts.length > 0);
+      if (payouts.length === 0) {
+        els.payoutWrap.innerHTML = `<div class="empty">No payouts yet. Click Net P/L in the Journal tab to record one.</div>`;
+        return;
+      }
+      els.payoutWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Amount</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${payouts.map((payout) => {
+              const amount = Number(payout.amount) || 0;
+              return `
+                <tr data-payout-id="${payout.id}">
+                  <td>${escapeHtml(payout.date || "")}</td>
+                  <td><strong class="${valueTone(-amount)}">${money.format(amount)}</strong></td>
+                  <td>${escapeHtml(payout.note || "-")}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function recordPayout() {
+      const account = activeAccount();
+      const available = totals(account).net;
+      if (available <= 0) {
+        alert("There is no positive Net P/L available for payout.");
+        return;
+      }
+      const amountInput = prompt(`Enter payout amount. Available Net P/L: ${money.format(available)}`, String(Math.max(1, Math.round(available))));
+      if (amountInput === null) return;
+      const amount = Math.round(Number(String(amountInput).replace(/[$,]/g, "")));
+      if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid payout amount.");
+        return;
+      }
+      if (amount > available) {
+        alert(`Payout cannot exceed current Net P/L of ${money.format(available)}.`);
+        return;
+      }
+      const note = prompt("Optional payout note", "") || "";
+      account.payouts = Array.isArray(account.payouts) ? account.payouts : [];
+      account.payouts.push({
+        id: uid(),
+        date: today(),
+        amount,
+        note,
+        createdAt: new Date().toISOString()
+      });
+      saveState();
+      render();
+      setActiveView("payouts");
+    }
+
+    function editPayout(payoutId) {
+      const account = activeAccount();
+      const payout = (account.payouts || []).find((item) => item.id === payoutId);
+      if (!payout) return;
+
+      const currentAmount = Number(payout.amount) || 0;
+      const available = totals(account).net + currentAmount;
+      const amountInput = prompt(`Edit payout amount. Available including this payout: ${money.format(available)}`, String(currentAmount));
+      if (amountInput === null) return;
+
+      const amount = Math.round(Number(String(amountInput).replace(/[$,]/g, "")));
+      if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid payout amount.");
+        return;
+      }
+      if (amount > available) {
+        alert(`Payout cannot exceed available Net P/L of ${money.format(available)}.`);
+        return;
+      }
+
+      const noteInput = prompt("Edit payout note", payout.note || "");
+      if (noteInput === null) return;
+      payout.amount = amount;
+      payout.note = noteInput;
+      payout.updatedAt = new Date().toISOString();
+      saveState();
+      render();
+      setActiveView("payouts");
+    }
+
+    function resetForm() {
+      els.formTitle.textContent = "New Order";
+      els.editingId.value = "";
+      els.tradeForm.reset();
+      document.querySelector("#tradeDate").value = today();
+      document.querySelector("#instrument").value = "MSE1!";
+      document.querySelector("#orderSide").value = "Buy";
+      document.querySelector("#unit").value = "1";
+      document.querySelector("#timeframe").value = "5 min";
+      document.querySelector("#timespanValue").value = "1";
+      document.querySelector("#timespanUnit").value = "Minutes";
+      document.querySelector("#timeZone").value = "New York";
+      syncTimespanLimit();
+      document.querySelector("#lastWeekTrend").value = "Bullish";
+      document.querySelector("#lastDayTrend").value = "Bullish";
+      document.querySelector("#orderLimit").value = "Support";
+      document.querySelector("#result").value = "Breakeven";
+      document.querySelector("#takeProfit").value = "100";
+      document.querySelector("#stopLoss").value = "100";
+      document.querySelector("#linkedNote").value = "";
+      els.cancelEditBtn.classList.add("hidden");
+    }
+
+    function collectOrder() {
+      return {
+        id: els.editingId.value || uid(),
+        tradeDate: document.querySelector("#tradeDate").value,
+        entryDay: weekdayName(document.querySelector("#tradeDate").value),
+        instrument: document.querySelector("#instrument").value,
+        orderSide: document.querySelector("#orderSide").value,
+        unit: clampAmount(document.querySelector("#unit").value, 1, 1000000),
+        timeframe: document.querySelector("#timeframe").value,
+        timespanValue: clampTimespan(),
+        timespanUnit: document.querySelector("#timespanUnit").value,
+        timeZone: document.querySelector("#timeZone").value,
+        lastWeekTrend: document.querySelector("#lastWeekTrend").value,
+        lastDayTrend: document.querySelector("#lastDayTrend").value,
+        orderLimit: document.querySelector("#orderLimit").value,
+        result: document.querySelector("#result").value,
+        takeProfit: clampMoney(document.querySelector("#takeProfit").value),
+        stopLoss: clampMoney(document.querySelector("#stopLoss").value),
+        linkedNote: document.querySelector("#linkedNote").value.trim()
+      };
+    }
+
+    function editOrder(orderId) {
+      const account = activeAccount();
+      const order = account.orders.find((item) => item.id === orderId);
+      if (!order) return;
+
+      els.formTitle.textContent = "Edit Order";
+      els.editingId.value = order.id;
+      fields.forEach((field) => {
+        document.querySelector(`#${field}`).value = order[field] ?? "";
+      });
+      if (!order.timeframe) document.querySelector("#timeframe").value = "5 min";
+      if (!order.timespanValue) document.querySelector("#timespanValue").value = "1";
+      if (!order.timespanUnit) document.querySelector("#timespanUnit").value = "Minutes";
+      if (!order.timeZone) document.querySelector("#timeZone").value = "New York";
+      syncTimespanLimit();
+      els.cancelEditBtn.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteOrder(orderId) {
+      const account = activeAccount();
+      account.orders = account.orders.filter((order) => order.id !== orderId);
+      saveState();
+      render();
+    }
+
+    function deletePayout(payoutId) {
+      const account = activeAccount();
+      const payout = (account.payouts || []).find((item) => item.id === payoutId);
+      if (!payout) return;
+      const amount = Number(payout.amount) || 0;
+      if (!confirm(`Delete this payout record for ${money.format(amount)}?`)) return;
+      account.payouts = (account.payouts || []).filter((item) => item.id !== payoutId);
+      saveState();
+      render();
+    }
+
+    function setActiveAfterMove(accountId) {
+      if (state.activeAccountId === accountId) {
+        state.activeAccountId = state.accounts[0]?.id || "";
+      }
+    }
+
+    function archiveAccount(accountId) {
+      const account = state.accounts.find((item) => item.id === accountId);
+      if (!account) return;
+      state.accounts = state.accounts.filter((item) => item.id !== accountId);
+      state.archivedAccounts.push(account);
+      setActiveAfterMove(accountId);
+      saveState();
+      resetForm();
+      render();
+    }
+
+    function moveAccountToRecycle(accountId, source = "active") {
+      const list = source === "archive" ? state.archivedAccounts : state.accounts;
+      const account = list.find((item) => item.id === accountId);
+      if (!account) return;
+      if (!confirm(`Move ${account.name} to the recycle bin?`)) return;
+      if (source === "archive") {
+        state.archivedAccounts = state.archivedAccounts.filter((item) => item.id !== accountId);
+      } else {
+        state.accounts = state.accounts.filter((item) => item.id !== accountId);
+        setActiveAfterMove(accountId);
+      }
+      state.deletedAccounts.push(account);
+      saveState();
+      resetForm();
+      render();
+    }
+
+    function restoreArchivedAccount(accountId) {
+      const account = state.archivedAccounts.find((item) => item.id === accountId);
+      if (!account) return;
+      state.archivedAccounts = state.archivedAccounts.filter((item) => item.id !== accountId);
+      state.accounts.push(account);
+      state.activeAccountId = account.id;
+      saveState();
+      resetForm();
+      render();
+    }
+
+    function restoreDeletedAccount(accountId) {
+      const account = state.deletedAccounts.find((item) => item.id === accountId);
+      if (!account) return;
+      state.deletedAccounts = state.deletedAccounts.filter((item) => item.id !== accountId);
+      state.accounts.push(account);
+      state.activeAccountId = account.id;
+      saveState();
+      resetForm();
+      render();
+    }
+
+    function purgeAccount(accountId) {
+      const account = state.deletedAccounts.find((item) => item.id === accountId);
+      if (!account) return;
+      if (!confirm(`Permanently delete ${account.name}? This cannot be undone.`)) return;
+      state.deletedAccounts = state.deletedAccounts.filter((item) => item.id !== accountId);
+      saveState();
+      render();
+    }
+
+    function hideAccountContextMenu() {
+      contextAccountId = "";
+      els.accountContextMenu.classList.add("hidden");
+    }
+
+    function showAccountContextMenu(accountId, x, y) {
+      contextAccountId = accountId;
+      hideMediaContextMenu();
+      hidePayoutContextMenu();
+      els.accountContextMenu.style.left = `${x}px`;
+      els.accountContextMenu.style.top = `${y}px`;
+      els.accountContextMenu.classList.remove("hidden");
+      const rect = els.accountContextMenu.getBoundingClientRect();
+      const left = Math.min(Math.max(8, x), window.innerWidth - rect.width - 8);
+      const top = Math.min(Math.max(8, y), window.innerHeight - rect.height - 8);
+      els.accountContextMenu.style.left = `${left}px`;
+      els.accountContextMenu.style.top = `${top}px`;
+    }
+
+    function positionContextMenu(menu, x, y) {
+      menu.style.left = `${x}px`;
+      menu.style.top = `${y}px`;
+      menu.classList.remove("hidden");
+      const rect = menu.getBoundingClientRect();
+      const left = Math.min(Math.max(8, x), window.innerWidth - rect.width - 8);
+      const top = Math.min(Math.max(8, y), window.innerHeight - rect.height - 8);
+      menu.style.left = `${left}px`;
+      menu.style.top = `${top}px`;
+    }
+
+    function hideMediaContextMenu() {
+      contextMediaId = "";
+      els.mediaContextMenu.classList.add("hidden");
+    }
+
+    function showMediaContextMenu(mediaId, x, y) {
+      contextMediaId = mediaId;
+      hideAccountContextMenu();
+      hidePayoutContextMenu();
+      positionContextMenu(els.mediaContextMenu, x, y);
+    }
+
+    function hidePayoutContextMenu() {
+      contextPayoutId = "";
+      els.payoutContextMenu.classList.add("hidden");
+    }
+
+    function showPayoutContextMenu(payoutId, x, y) {
+      contextPayoutId = payoutId;
+      hideAccountContextMenu();
+      hideMediaContextMenu();
+      positionContextMenu(els.payoutContextMenu, x, y);
+    }
+
+    async function setActiveView(view) {
+      els.viewBtns.forEach((button) => button.classList.toggle("active", button.dataset.view === view));
+      els.journalView.classList.toggle("hidden", view !== "journal");
+      els.recordsView.classList.toggle("hidden", view !== "records");
+      els.payoutsView.classList.toggle("hidden", view !== "payouts");
+      els.winratesView.classList.toggle("hidden", view !== "winrates");
+      els.performanceView.classList.toggle("hidden", view !== "performance");
+      els.mediaView.classList.toggle("hidden", view !== "media");
+      if (view === "performance" || view === "journal" || view === "winrates") renderPerformance(activeAccount());
+      if (view === "media") await renderMediaGallery(activeAccount());
+    }
+
+    async function jumpToMedia(mediaId) {
+      await openMediaLightbox(mediaId);
+    }
+
+    async function jumpToOrderMedia(orderId) {
+      const mediaItems = await getMediaForOrder(orderId);
+      if (!mediaItems.length) return;
+      await jumpToMedia(mediaItems[0].id);
+    }
+
+    function jumpToLinkedNote(orderId) {
+      const order = activeAccount().orders.find((entry) => entry.id === orderId);
+      openNoteLightbox(order);
+    }
+
+    async function deleteMediaAndUpdateOrder(mediaId) {
+      if (!mediaId) return;
+      if (!confirm("Delete this uploaded media file?")) return;
+      const media = await getMediaById(mediaId);
+      await deleteMedia(mediaId);
+      if (media?.orderId) {
+        const account = activeAccount();
+        const order = account.orders.find((entry) => entry.id === media.orderId);
+        if (order) {
+          order.mediaCount = Math.max(0, (Number(order.mediaCount) || 0) - 1);
+          if (Array.isArray(order.mediaItems)) {
+            order.mediaItems = order.mediaItems.filter((item) => item.id !== media.id);
+            order.mediaCount = order.mediaItems.length;
+          }
+          saveState();
+        }
+      }
+      await renderMediaGallery(activeAccount());
+      renderTable(activeAccount());
+    }
+
+    function deleteAccount(accountId) {
+      const account = state.accounts.find((item) => item.id === accountId);
+      if (!account) return;
+      if (!confirm(`Move ${account.name} to the recycle bin?`)) return;
+      state.accounts = state.accounts.filter((item) => item.id !== accountId);
+      state.deletedAccounts.push(account);
+      setActiveAfterMove(accountId);
+      saveState();
+      resetForm();
+      render();
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function toCsvValue(value) {
+      const text = String(value ?? "");
+      if (/[",\n]/.test(text)) return `"${text.replaceAll('"', '""')}"`;
+      return text;
+    }
+
+    function exportCsv() {
+      const account = activeAccount();
+      const headers = ["Account", "Date", "Day", "Instrument", "Unit", "Timeframe", "Timespan", "Timespan Unit", "Time Zone", "Last Week Trend", "Last Day Trend", "Order Limit", "Take Profit", "Stop Loss", "Result", "Net P/L", "Notes", "Buy / Sell"];
+      const lines = [headers.map(toCsvValue).join(",")];
+      account.orders.forEach((order) => {
+        lines.push([
+          account.name,
+          order.tradeDate,
+          order.entryDay || weekdayName(order.tradeDate),
+          order.instrument,
+          order.unit || 1,
+          order.timeframe || "5 min",
+          order.timespanValue || 1,
+          order.timespanUnit || "Minutes",
+          order.timeZone || "New York",
+          order.lastWeekTrend,
+          order.lastDayTrend,
+          order.orderLimit,
+          order.takeProfit,
+          order.stopLoss,
+          order.result,
+          tradePnl(order),
+          order.notes,
+          order.orderSide || "Buy"
+        ].map(toCsvValue).join(","));
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${account.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-orders.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let quoted = false;
+
+      for (let i = 0; i < text.length; i += 1) {
+        const char = text[i];
+        const next = text[i + 1];
+        if (char === '"' && quoted && next === '"') {
+          cell += '"';
+          i += 1;
+        } else if (char === '"') {
+          quoted = !quoted;
+        } else if (char === "," && !quoted) {
+          row.push(cell);
+          cell = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+          if (char === "\r" && next === "\n") i += 1;
+          row.push(cell);
+          if (row.some((value) => value.trim() !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += char;
+        }
+      }
+
+      row.push(cell);
+      if (row.some((value) => value.trim() !== "")) rows.push(row);
+      return rows;
+    }
+
+    function importCsv(file) {
+      const account = activeAccount();
+      const reader = new FileReader();
+      reader.onload = () => {
+        const rows = parseCsv(String(reader.result || ""));
+        const dataRows = rows.slice(1);
+        dataRows.forEach((row) => {
+          const hasTimezoneColumns = row.length >= 17;
+          const hasTimingColumns = row.length >= 16;
+          const hasUnitColumn = row.length >= 13;
+          account.orders.push({
+            id: uid(),
+            tradeDate: row[1] || today(),
+            entryDay: weekdayName(row[1] || today()),
+            instrument: hasUnitColumn ? row[3] || "MSE1!" : row[2] || "MSE1!",
+            unit: clampAmount(hasUnitColumn ? row[4] : row.length >= 12 ? row[3] : 1, 1, 1000000),
+            timeframe: hasTimingColumns ? row[5] || "5 min" : "5 min",
+            timespanValue: clampAmount(hasTimingColumns ? row[6] || 1 : 1, 1, Number.MAX_SAFE_INTEGER),
+            timespanUnit: hasTimingColumns && row[7] === "Hours" ? "Hours" : "Minutes",
+            timeZone: hasTimezoneColumns ? normalizeTimeZone(row[8]) : "New York",
+            lastWeekTrend: hasTimezoneColumns ? row[9] || "Bullish" : hasTimingColumns ? row[8] || "Bullish" : hasUnitColumn ? row[5] || "Bullish" : row.length >= 12 ? row[4] || "Bullish" : row[3] || "Bullish",
+            lastDayTrend: hasTimezoneColumns ? row[10] || "Bullish" : hasTimingColumns ? row[9] || "Bullish" : hasUnitColumn ? row[6] || "Bullish" : row.length >= 12 ? row[5] || "Bullish" : row[4] || "Bullish",
+            orderLimit: hasTimezoneColumns ? row[11] || "Support" : hasTimingColumns ? row[10] || "Support" : hasUnitColumn ? row[7] || "Support" : row.length >= 12 ? row[6] || "Support" : row[5] || "Support",
+            takeProfit: clampMoney(hasTimezoneColumns ? row[12] || 100 : hasTimingColumns ? row[11] || 100 : hasUnitColumn ? row[8] || 100 : row.length >= 12 ? row[7] || 100 : row[6] || 100),
+            stopLoss: clampMoney(hasTimezoneColumns ? row[13] || 100 : hasTimingColumns ? row[12] || 100 : hasUnitColumn ? row[9] || 100 : row.length >= 12 ? row[8] || 100 : row[7] || 100),
+            result: normalizeResult(hasTimezoneColumns ? row[14] || "Breakeven" : hasTimingColumns ? row[13] || "Breakeven" : hasUnitColumn ? row[10] || "Breakeven" : row.length >= 12 ? row[9] || "Breakeven" : row[8] || "Breakeven"),
+            notes: hasTimezoneColumns ? row[16] || "" : hasTimingColumns ? row[15] || "" : hasUnitColumn ? row[12] || "" : row.length >= 12 ? row[11] || "" : row[10] || row[11] || "",
+            orderSide: hasTimezoneColumns && row.length >= 18 && row[17] === "Sell" ? "Sell" : "Buy"
+          });
+        });
+        saveState();
+        render();
+      };
+      reader.readAsText(file);
+    }
+
+    async function buildBackupObject() {
+      const mediaItems = await getAllMediaItems();
+      const backupMedia = await Promise.all(mediaItems.map(async (item) => ({
+        id: item.id,
+        accountId: item.accountId,
+        orderId: item.orderId,
+        name: item.name,
+        type: item.type,
+        size: item.size,
+        createdAt: item.createdAt,
+        dataUrl: await blobToDataUrl(item.blob)
+      })));
+
+      const updatedAt = localStorage.getItem(LOCAL_UPDATED_KEY) || new Date().toISOString();
+      return {
+        app: "Trading Account Journal",
+        version: 4,
+        exportedAt: new Date().toISOString(),
+        updatedAt,
+        state,
+        theme: localStorage.getItem(THEME_KEY) || "night",
+        mediaItems: backupMedia
+      };
+    }
+
+    async function exportBackup(fileName = "") {
+      const backup = await buildBackupObject();
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+      const link = document.createElement("a");
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      link.href = URL.createObjectURL(blob);
+      link.download = fileName || `trading-journal-private-backup-${dateStamp}.json`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function normalizeImportedState(importedState) {
+      if (!importedState || !Array.isArray(importedState.accounts)) {
+        throw new Error("Backup file does not contain valid account data.");
+      }
+      const nextState = {
+        ...structuredClone(blankState),
+        ...importedState,
+        accounts: Array.isArray(importedState.accounts) ? importedState.accounts : [],
+        archivedAccounts: Array.isArray(importedState.archivedAccounts) ? importedState.archivedAccounts : [],
+        deletedAccounts: Array.isArray(importedState.deletedAccounts) ? importedState.deletedAccounts : []
+      };
+      [...nextState.accounts, ...nextState.archivedAccounts, ...nextState.deletedAccounts].forEach((account) => {
+        account.payouts = Array.isArray(account.payouts) ? account.payouts : [];
+      });
+      if (!nextState.accounts.some((account) => account.id === nextState.activeAccountId)) {
+        nextState.activeAccountId = nextState.accounts[0]?.id || "";
+      }
+      return nextState;
+    }
+
+    async function applyBackupObject(backup, options = {}) {
+      const nextState = normalizeImportedState(backup.state || backup);
+      const mediaItems = await Promise.all((backup.mediaItems || []).map(async (item) => ({
+        id: item.id,
+        accountId: item.accountId,
+        orderId: item.orderId,
+        name: item.name,
+        type: item.type,
+        size: item.size,
+        createdAt: item.createdAt,
+        blob: dataUrlToBlob(item.dataUrl)
+      })));
+
+      if (options.confirmImport && !confirm("Import this backup and replace the saved data on this device?")) return false;
+      state = nextState;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(LOCAL_UPDATED_KEY, backup.updatedAt || backup.exportedAt || new Date().toISOString());
+      if (backup.theme) applyTheme(backup.theme);
+      await replaceAllMediaItems(mediaItems);
+      resetForm();
+      await render();
+      return true;
+    }
+
+    function importBackup(file) {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const backup = JSON.parse(String(reader.result || "{}"));
+          const imported = await applyBackupObject(backup, { confirmImport: true });
+          if (imported) alert("Backup imported. This device now matches the backup file.");
+        } catch (error) {
+          console.error(error);
+          alert("This backup could not be imported. Please choose a Trading Journal backup file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function normalizeResult(result) {
+      if (result === "Profit Hit" || result === "Manual Profit") return "Take Profit";
+      if (result === "Loss Hit" || result === "Manual Loss") return "Stop Loss";
+      if (result === "Pending") return "Breakeven";
+      return ["Take Profit", "Stop Loss", "Breakeven"].includes(result) ? result : "Breakeven";
+    }
+
+    function normalizeTimeZone(timeZone) {
+      if (timeZone === "Tokyo") return "Asia";
+      const allowed = ["Sydney", "Asia", "London", "New York"];
+      return allowed.includes(timeZone) ? timeZone : "New York";
+    }
+
+    els.accountForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = els.accountName.value.trim();
+      if (!name) return;
+
+      const account = {
+        id: uid(),
+        name,
+        drawdownLimit: 2000,
+        notes: "",
+        payouts: [],
+        orders: []
+      };
+      state.accounts.push(account);
+      state.activeAccountId = account.id;
+      els.accountForm.reset();
+      saveState();
+      resetForm();
+      render();
+      closePhonePanel();
+    });
+
+    els.accountList.addEventListener("click", (event) => {
+      if (accountLongPressTriggered) {
+        event.preventDefault();
+        accountLongPressTriggered = false;
+        return;
+      }
+      const button = event.target.closest("[data-account-id]");
+      if (!button) return;
+      hideAccountContextMenu();
+      state.activeAccountId = button.dataset.accountId;
+      saveState();
+      resetForm();
+      render();
+      closePhonePanel();
+    });
+
+    els.accountList.addEventListener("contextmenu", (event) => {
+      const button = event.target.closest("[data-account-id]");
+      if (!button) return;
+      event.preventDefault();
+      showAccountContextMenu(button.dataset.accountId, event.clientX, event.clientY);
+    });
+
+    els.accountList.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") return;
+      const button = event.target.closest("[data-account-id]");
+      if (!button) return;
+      clearTimeout(accountLongPressTimer);
+      accountLongPressTriggered = false;
+      accountLongPressTimer = setTimeout(() => {
+        accountLongPressTriggered = true;
+        hideMediaContextMenu();
+        hidePayoutContextMenu();
+        showAccountContextMenu(button.dataset.accountId, event.clientX, event.clientY);
+      }, 650);
+    });
+
+    ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach((eventName) => {
+      els.accountList.addEventListener(eventName, (event) => {
+        if (event.pointerType === "mouse") return;
+        if (eventName === "pointermove" && accountLongPressTriggered) return;
+        clearTimeout(accountLongPressTimer);
+      });
+    });
+
+    els.accountContextMenu.addEventListener("click", (event) => {
+      const actionButton = event.target.closest("[data-context-action]");
+      if (!actionButton || !contextAccountId) return;
+      const accountId = contextAccountId;
+      hideAccountContextMenu();
+      if (actionButton.dataset.contextAction === "archive") archiveAccount(accountId);
+      if (actionButton.dataset.contextAction === "delete") moveAccountToRecycle(accountId);
+      closePhonePanel();
+    });
+
+    els.archivedAccountList.addEventListener("click", (event) => {
+      const restoreButton = event.target.closest("[data-restore-archived-account-id]");
+      const deleteButton = event.target.closest("[data-delete-archived-account-id]");
+      if (restoreButton) restoreArchivedAccount(restoreButton.dataset.restoreArchivedAccountId);
+      if (deleteButton) moveAccountToRecycle(deleteButton.dataset.deleteArchivedAccountId, "archive");
+      if (restoreButton || deleteButton) closePhonePanel();
+    });
+
+    els.recycleAccountList.addEventListener("click", (event) => {
+      const restoreButton = event.target.closest("[data-restore-deleted-account-id]");
+      const purgeButton = event.target.closest("[data-purge-account-id]");
+      if (restoreButton) restoreDeletedAccount(restoreButton.dataset.restoreDeletedAccountId);
+      if (purgeButton) purgeAccount(purgeButton.dataset.purgeAccountId);
+      if (restoreButton || purgeButton) closePhonePanel();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (event.target.closest("#accountContextMenu")) return;
+      if (event.target.closest("#mediaContextMenu")) return;
+      if (event.target.closest("#payoutContextMenu")) return;
+      hideAccountContextMenu();
+      hideMediaContextMenu();
+      hidePayoutContextMenu();
+    });
+
+    els.phoneMenuBtn.addEventListener("click", openPhonePanel);
+    els.closePhonePanelBtn.addEventListener("click", closePhonePanel);
+    els.phonePanelScrim.addEventListener("click", closePhonePanel);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closePhonePanel();
+    });
+
+    els.viewBtns.forEach((button) => {
+      button.addEventListener("click", () => {
+        setActiveView(button.dataset.view);
+      });
+    });
+
+    els.themeBtns.forEach((button) => {
+      button.addEventListener("click", () => {
+        applyTheme(button.dataset.theme);
+        closePhonePanel();
+      });
+    });
+
+    els.prevMonthBtn.addEventListener("click", () => {
+      selectedPerformanceMonth = shiftMonth(selectedPerformanceMonth || latestPerformanceMonth(activeAccount()), -1);
+      renderPerformance(activeAccount());
+    });
+
+    els.nextMonthBtn.addEventListener("click", () => {
+      selectedPerformanceMonth = shiftMonth(selectedPerformanceMonth || latestPerformanceMonth(activeAccount()), 1);
+      renderPerformance(activeAccount());
+    });
+
+    els.tradeForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const account = activeAccount();
+      const order = collectOrder();
+      const files = [...els.orderMediaInput.files];
+      const index = account.orders.findIndex((item) => item.id === order.id);
+      const existingMediaCount = index >= 0 ? Number(account.orders[index].mediaCount) || 0 : 0;
+      const existingMediaItems = index >= 0 && Array.isArray(account.orders[index].mediaItems) ? account.orders[index].mediaItems : [];
+      order.mediaCount = existingMediaCount;
+      order.mediaItems = [...existingMediaItems];
+      if (index >= 0) {
+        account.orders[index] = order;
+      } else {
+        account.orders.push(order);
+      }
+      try {
+        if (files.length) {
+          const savedMedia = await addMediaFiles(account.id, order.id, files);
+          order.mediaItems = [...order.mediaItems, ...savedMedia];
+          order.mediaCount = order.mediaItems.length;
+        }
+        saveState();
+        resetForm();
+        render();
+      } catch (error) {
+        order.mediaCount = existingMediaCount;
+        saveState();
+        resetForm();
+        render();
+        alert("The order was saved, but media could not be saved in this browser.");
+        console.error(error);
+      }
+    });
+
+    els.saveLimitBtn.addEventListener("click", () => {
+      const account = activeAccount();
+      account.drawdownLimit = clampAmount(els.drawdownLimit.value, 1, 1000000);
+      saveState();
+      render();
+    });
+
+
+    els.mediaGallery.addEventListener("click", async (event) => {
+      if (mediaLongPressTriggered) {
+        event.preventDefault();
+        mediaLongPressTriggered = false;
+        return;
+      }
+      const openButton = event.target.closest("[data-open-media-id]");
+      if (openButton) {
+        await openMediaLightbox(openButton.dataset.openMediaId);
+        return;
+      }
+    });
+
+    els.mediaGallery.addEventListener("contextmenu", (event) => {
+      const mediaTarget = event.target.closest("[data-open-media-id]");
+      if (!mediaTarget) return;
+      event.preventDefault();
+      hidePayoutContextMenu();
+      showMediaContextMenu(mediaTarget.dataset.openMediaId, event.clientX, event.clientY);
+    });
+
+    els.mediaGallery.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") return;
+      const mediaTarget = event.target.closest("[data-open-media-id]");
+      if (!mediaTarget) return;
+      clearTimeout(mediaLongPressTimer);
+      mediaLongPressTriggered = false;
+      mediaLongPressTimer = setTimeout(() => {
+        mediaLongPressTriggered = true;
+        hideAccountContextMenu();
+        hidePayoutContextMenu();
+        showMediaContextMenu(mediaTarget.dataset.openMediaId, event.clientX, event.clientY);
+      }, 650);
+    });
+
+    ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach((eventName) => {
+      els.mediaGallery.addEventListener(eventName, (event) => {
+        if (event.pointerType === "mouse") return;
+        if (eventName === "pointermove" && mediaLongPressTriggered) return;
+        clearTimeout(mediaLongPressTimer);
+      });
+    });
+
+    els.mediaContextMenu.addEventListener("click", async (event) => {
+      const actionButton = event.target.closest("[data-media-context-action]");
+      if (!actionButton || !contextMediaId) return;
+      const mediaId = contextMediaId;
+      hideMediaContextMenu();
+      if (actionButton.dataset.mediaContextAction === "delete") {
+        await deleteMediaAndUpdateOrder(mediaId);
+      }
+    });
+
+    els.tableWrap.addEventListener("click", (event) => {
+      const mediaButton = event.target.closest("[data-jump-media-id]");
+      if (mediaButton) {
+        jumpToMedia(mediaButton.dataset.jumpMediaId);
+        return;
+      }
+
+      const orderMediaButton = event.target.closest("[data-jump-order-media-id]");
+      if (orderMediaButton) {
+        jumpToOrderMedia(orderMediaButton.dataset.jumpOrderMediaId);
+        return;
+      }
+
+      const linkedNoteButton = event.target.closest("[data-linked-note-id]");
+      if (linkedNoteButton) {
+        jumpToLinkedNote(linkedNoteButton.dataset.linkedNoteId);
+        return;
+      }
+
+      const editButton = event.target.closest("[data-edit-id]");
+      const deleteButton = event.target.closest("[data-delete-id]");
+      if (editButton) editOrder(editButton.dataset.editId);
+      if (deleteButton) deleteOrder(deleteButton.dataset.deleteId);
+    });
+
+    els.payoutWrap.addEventListener("contextmenu", (event) => {
+      const row = event.target.closest("[data-payout-id]");
+      if (!row) return;
+      event.preventDefault();
+      hideAccountContextMenu();
+      hideMediaContextMenu();
+      showPayoutContextMenu(row.dataset.payoutId, event.clientX, event.clientY);
+    });
+
+    els.payoutWrap.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse") return;
+      const row = event.target.closest("[data-payout-id]");
+      if (!row) return;
+      clearTimeout(payoutLongPressTimer);
+      payoutLongPressTriggered = false;
+      payoutLongPressTimer = setTimeout(() => {
+        payoutLongPressTriggered = true;
+        hideAccountContextMenu();
+        hideMediaContextMenu();
+        showPayoutContextMenu(row.dataset.payoutId, event.clientX, event.clientY);
+      }, 650);
+    });
+
+    ["pointerup", "pointercancel", "pointerleave", "pointermove"].forEach((eventName) => {
+      els.payoutWrap.addEventListener(eventName, (event) => {
+        if (event.pointerType === "mouse") return;
+        if (eventName === "pointermove" && payoutLongPressTriggered) return;
+        clearTimeout(payoutLongPressTimer);
+      });
+    });
+
+    els.payoutContextMenu.addEventListener("click", (event) => {
+      const actionButton = event.target.closest("[data-payout-context-action]");
+      if (!actionButton || !contextPayoutId) return;
+      const payoutId = contextPayoutId;
+      hidePayoutContextMenu();
+      if (actionButton.dataset.payoutContextAction === "edit") editPayout(payoutId);
+      if (actionButton.dataset.payoutContextAction === "delete") deletePayout(payoutId);
+    });
+
+    els.closeMediaLightbox.addEventListener("click", closeMediaLightbox);
+    els.mediaLightbox.addEventListener("click", (event) => {
+      if (event.target === els.mediaLightbox) closeMediaLightbox();
+    });
+    els.closeNoteLightbox.addEventListener("click", closeNoteLightbox);
+    els.noteLightbox.addEventListener("click", (event) => {
+      if (event.target === els.noteLightbox) closeNoteLightbox();
+    });
+
+    els.exportBtn.addEventListener("click", exportCsv);
+
+    els.importInput.addEventListener("change", (event) => {
+      const [file] = event.target.files;
+      if (file) importCsv(file);
+      event.target.value = "";
+    });
+
+    els.exportBackupBtn.addEventListener("click", async () => {
+      try {
+        await exportBackup();
+      } catch (error) {
+        console.error(error);
+        alert("Backup could not be created. Try again with fewer or smaller media files.");
+      }
+    });
+
+    els.importBackupInput.addEventListener("change", (event) => {
+      const [file] = event.target.files;
+      if (file) importBackup(file);
+      event.target.value = "";
+    });
+
+    els.netPnl.addEventListener("click", recordPayout);
+    els.netPnl.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        recordPayout();
+      }
+    });
+
+    els.saveOneDriveLinkBtn.addEventListener("click", saveOneDriveBackupLink);
+    els.openOneDriveLinkBtn.addEventListener("click", openOneDriveBackupLink);
+    els.loadOneDriveLinkBtn.addEventListener("click", () => {
+      loadOneDriveBackupLink().catch((error) => {
+        console.error(error);
+        setOneDriveLinkStatus(`Load link failed: ${error.message}`, "negative");
+      });
+    });
+
+    els.resetBtn.addEventListener("click", () => {
+      const account = activeAccount();
+      if (!confirm(`Clear all orders from ${account.name}?`)) return;
+      account.orders = [];
+      saveState();
+      resetForm();
+      render();
+    });
+
+    els.cancelEditBtn.addEventListener("click", resetForm);
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "night");
+    setupSmoothDropdowns();
+    refreshOneDriveLinkControls();
+    resetForm();
+    render();
+
+    if ("serviceWorker" in navigator && ["http:", "https:"].includes(location.protocol)) {
+      navigator.serviceWorker.register("./trading-account-journal-sw.js").catch((error) => {
+        console.warn("App offline support could not be enabled", error);
+      });
+    }
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,26 @@
+{
+  "name": "Trading Account Journal",
+  "short_name": "Trade Journal",
+  "description": "Track orders, drawdown, media, notes, and trading performance by account.",
+  "id": "./trading-account-journal.html",
+  "start_url": "./trading-account-journal.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0d0e",
+  "theme_color": "#0b0d0e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./trading-account-journal-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./trading-account-journal-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
